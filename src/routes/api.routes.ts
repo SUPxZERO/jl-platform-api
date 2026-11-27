@@ -45,6 +45,7 @@ import { generateKhmerVoucherPreviewPdf } from '../services/pdf.service.js';
 import { registerM1Routes } from './m1.routes.js';
 import { registerM2Routes } from './m2.routes.js';
 import { registerM3Routes } from './m3.routes.js';
+import { registerM4Routes } from './m4.routes.js';
 
 export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Variables: AuthVariables }> {
   const api = new OpenAPIHono<{ Variables: AuthVariables }>({
@@ -252,6 +253,19 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   api.use('/projects/*', requireAuth);
   api.use('/admin', requireAuth);
   api.use('/admin/*', requireAuth);
+  api.use('/telegram/status', requireAuth);
+  api.use('/telegram/link-token', requireAuth);
+  api.use('/telegram/unlink', requireAuth);
+  api.use('/imports', requireAuth);
+  api.use('/imports/*', requireAuth);
+  api.use('/change-orders', requireAuth);
+  api.use('/change-orders/*', requireAuth);
+  api.use('/reconciliation', requireAuth);
+  api.use('/reconciliation/*', requireAuth);
+  api.use('/forecast/*', requireAuth);
+  api.use('/filter-presets', requireAuth);
+  api.use('/filter-presets/*', requireAuth);
+  api.use('/search', requireAuth);
 
   api.openapi(
     createRoute({
@@ -555,6 +569,7 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   registerM3Routes(api, basePrisma);
   registerM1Routes(api, basePrisma);
   registerM2Routes(api, basePrisma);
+  registerM4Routes(api, basePrisma);
 
   return api;
 }

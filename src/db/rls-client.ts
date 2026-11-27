@@ -43,6 +43,12 @@ const TENANT_MODELS_BY_COMPANY_ID = new Set<string>([
   'ApprovalRule',
   'NumberingSequence',
   'RolePolicy',
+  'TelegramLink',
+  'ImportJob',
+  'BankStatementBatch',
+  'BankStatementLine',
+  'ChangeOrder',
+  'SavedFilterPreset',
 ]);
 
 const READ_OPERATIONS = new Set<string>([

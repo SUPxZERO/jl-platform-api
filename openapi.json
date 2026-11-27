@@ -9399,6 +9399,1574 @@
             "maximum": 2100
           }
         }
+      },
+      "TelegramLinkStatusResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TelegramLinkStatus"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TelegramLinkStatus": {
+        "type": "object",
+        "properties": {
+          "linked": {
+            "type": "boolean"
+          },
+          "telegram_chat_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "telegram_username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pending_token_expires_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "linked",
+          "telegram_chat_id",
+          "telegram_username",
+          "verified_at",
+          "pending_token_expires_at"
+        ]
+      },
+      "TelegramLinkTokenResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TelegramLinkToken"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TelegramLinkToken": {
+        "type": "object",
+        "properties": {
+          "link_token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "bot_username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deep_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "command": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "link_token",
+          "expires_at",
+          "bot_username",
+          "deep_link",
+          "command"
+        ]
+      },
+      "TelegramUnlinkResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "unlinked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "unlinked"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TelegramWebhookResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "handled": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "LINK",
+              "APPROVE",
+              "REJECT",
+              "IGNORE"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "handled"
+        ]
+      },
+      "TelegramWebhookRequest": {
+        "type": "object",
+        "properties": {
+          "update_id": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "object",
+            "properties": {
+              "message_id": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              },
+              "chat": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "from": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            },
+            "required": [
+              "chat"
+            ]
+          },
+          "callback_query": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              },
+              "from": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "message": {
+                "type": "object",
+                "properties": {
+                  "message_id": {
+                    "type": "integer"
+                  },
+                  "chat": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                },
+                "required": [
+                  "chat"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "from"
+            ]
+          }
+        }
+      },
+      "PaginatedImportJobs": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportJob"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ImportJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string",
+            "enum": [
+              "PAYEE",
+              "BUDGET_LINE",
+              "PAYMENT_REQUEST"
+            ]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "source_format": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PREVIEWED",
+              "COMMITTED",
+              "FAILED"
+            ]
+          },
+          "column_mapping_json": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "summary_json": {
+            "$ref": "#/components/schemas/ImportSummary"
+          },
+          "errors_json": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRowError"
+            }
+          },
+          "committed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "created_by_user_id",
+          "entity_type",
+          "filename",
+          "source_format",
+          "status",
+          "column_mapping_json",
+          "summary_json",
+          "errors_json",
+          "committed_at",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ImportSummary": {
+        "type": "object",
+        "properties": {
+          "total_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "valid_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duplicate_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_base_amount": {
+            "type": "string"
+          },
+          "base_currency_code": {
+            "type": "string"
+          },
+          "committed_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "total_rows",
+          "valid_rows",
+          "error_rows",
+          "duplicate_rows",
+          "total_base_amount",
+          "base_currency_code"
+        ]
+      },
+      "ImportRowError": {
+        "type": "object",
+        "properties": {
+          "row_number": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "field": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "row_number",
+          "field",
+          "code",
+          "message"
+        ]
+      },
+      "ImportJobResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportJob"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ImportPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportJob"
+          },
+          "preview_rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "data",
+          "preview_rows"
+        ]
+      },
+      "ImportPreviewRequest": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "enum": [
+              "PAYEE",
+              "BUDGET_LINE",
+              "PAYMENT_REQUEST"
+            ]
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "default": "import.json"
+          },
+          "source_format": {
+            "type": "string",
+            "enum": [
+              "JSON",
+              "CSV",
+              "XLSX"
+            ]
+          },
+          "column_mapping": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "budget_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "csv_text": {
+            "type": "string"
+          },
+          "content_base64": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_type"
+        ]
+      },
+      "ImportCommitResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportJob"
+          },
+          "committed_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "data",
+          "committed_ids"
+        ]
+      },
+      "PaginatedChangeOrders": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeOrder"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ChangeOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "change_order_no": {
+            "type": "string"
+          },
+          "commitment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "delta_amount": {
+            "type": "string"
+          },
+          "delta_base_amount": {
+            "type": "string"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "exchange_rate_to_base": {
+            "type": "string"
+          },
+          "base_currency_code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "over_budget_justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requested_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "approved_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "approved_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rejected_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "rejected_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rejection_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "change_order_no",
+          "commitment_id",
+          "delta_amount",
+          "delta_base_amount",
+          "currency_code",
+          "exchange_rate_to_base",
+          "base_currency_code",
+          "reason",
+          "status",
+          "over_budget_justification",
+          "requested_by_user_id",
+          "approved_by_user_id",
+          "approved_at",
+          "rejected_by_user_id",
+          "rejected_at",
+          "rejection_reason",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ChangeOrderResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ChangeOrder"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateChangeOrderRequest": {
+        "type": "object",
+        "properties": {
+          "commitment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "delta_amount": {
+            "type": "string",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          },
+          "over_budget_justification": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "commitment_id",
+          "delta_amount",
+          "reason"
+        ]
+      },
+      "ApproveChangeOrderRequest": {
+        "type": "object",
+        "properties": {
+          "over_budget_justification": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        }
+      },
+      "RejectChangeOrderRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "PaginatedBankBatches": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankStatementBatch"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "BankStatementBatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_no": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "account_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "statement_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matched_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_amount": {
+            "type": "string"
+          },
+          "uploaded_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "batch_no",
+          "bank_name",
+          "account_no",
+          "filename",
+          "currency_code",
+          "statement_from",
+          "statement_to",
+          "total_lines",
+          "matched_lines",
+          "total_amount",
+          "uploaded_by_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "BankBatchDetailResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BankStatementBatch"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankStatementLine"
+            }
+          }
+        },
+        "required": [
+          "data",
+          "lines"
+        ]
+      },
+      "BankStatementLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line_no": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "statement_date": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "matched_payment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "suggested_payment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "match_status": {
+            "type": "string",
+            "enum": [
+              "UNMATCHED",
+              "SUGGESTED",
+              "MATCHED"
+            ]
+          },
+          "match_confidence": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matched_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "matched_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matched_payment": {
+            "$ref": "#/components/schemas/BankPaymentSummary"
+          },
+          "suggested_payment": {
+            "$ref": "#/components/schemas/BankPaymentSummary"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "batch_id",
+          "line_no",
+          "statement_date",
+          "reference",
+          "description",
+          "amount",
+          "currency_code",
+          "matched_payment_id",
+          "suggested_payment_id",
+          "match_status",
+          "match_confidence",
+          "matched_by_user_id",
+          "matched_at",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "BankPaymentSummary": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "voucher_no": {
+            "type": "string"
+          },
+          "bank_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total_amount": {
+            "type": "string"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": "string"
+          },
+          "payee_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "voucher_no",
+          "bank_reference",
+          "total_amount",
+          "currency_code",
+          "paid_at",
+          "payee_name"
+        ]
+      },
+      "CreateBankBatchRequest": {
+        "type": "object",
+        "properties": {
+          "bank_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "account_no": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "default": "statement.csv"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "source_format": {
+            "type": "string",
+            "enum": [
+              "JSON",
+              "CSV",
+              "XLSX"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "statement_date": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 200
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "amount": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,4})?$"
+                },
+                "currency_code": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 12
+                }
+              },
+              "required": [
+                "statement_date",
+                "description",
+                "amount"
+              ]
+            }
+          },
+          "csv_text": {
+            "type": "string"
+          },
+          "content_base64": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bank_name"
+        ]
+      },
+      "PaginatedBankLines": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankStatementLine"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ReconciliationSuggestResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "evaluated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "suggested": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "suggestions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ReconciliationSuggestionItem"
+                }
+              }
+            },
+            "required": [
+              "evaluated",
+              "suggested",
+              "suggestions"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ReconciliationSuggestionItem": {
+        "type": "object",
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "suggested_payment_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "voucher_no": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "suggested_payment_id",
+          "confidence",
+          "voucher_no"
+        ]
+      },
+      "ReconciliationSuggestRequest": {
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BankLineResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BankStatementLine"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MatchBankLineRequest": {
+        "type": "object",
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "payment_id"
+        ]
+      },
+      "CashFlowForecastResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "months": {
+                "type": "integer",
+                "exclusiveMinimum": 0
+              },
+              "base_currency_code": {
+                "type": "string"
+              },
+              "display_currency_code": {
+                "type": "string"
+              },
+              "display_rate_to_base": {
+                "type": "string"
+              },
+              "buckets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CashFlowMonthBucket"
+                }
+              },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "installments_amount": {
+                    "type": "string"
+                  },
+                  "saas_renewals_amount": {
+                    "type": "string"
+                  },
+                  "payroll_amount": {
+                    "type": "string"
+                  },
+                  "commitments_amount": {
+                    "type": "string"
+                  },
+                  "total_projected_amount": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "installments_amount",
+                  "saas_renewals_amount",
+                  "payroll_amount",
+                  "commitments_amount",
+                  "total_projected_amount"
+                ]
+              }
+            },
+            "required": [
+              "months",
+              "base_currency_code",
+              "display_currency_code",
+              "display_rate_to_base",
+              "buckets",
+              "totals"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CashFlowMonthBucket": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "installments_amount": {
+            "type": "string"
+          },
+          "saas_renewals_amount": {
+            "type": "string"
+          },
+          "payroll_amount": {
+            "type": "string"
+          },
+          "commitments_amount": {
+            "type": "string"
+          },
+          "total_projected_amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "label",
+          "installments_amount",
+          "saas_renewals_amount",
+          "payroll_amount",
+          "commitments_amount",
+          "total_projected_amount"
+        ]
+      },
+      "FilterPresetListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedFilterPreset"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SavedFilterPreset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "page_key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "query_params_json": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "is_shared": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "user_id",
+          "page_key",
+          "name",
+          "query_params_json",
+          "is_shared",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "FilterPresetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SavedFilterPreset"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateFilterPresetRequest": {
+        "type": "object",
+        "properties": {
+          "page_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "query_params_json": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "is_shared": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "page_key",
+          "name",
+          "query_params_json"
+        ]
+      },
+      "DeleteFilterPresetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "deleted": {
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "deleted",
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GlobalSearchResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "groups": {
+                "type": "object",
+                "properties": {
+                  "payment_requests": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SearchResultItem"
+                    }
+                  },
+                  "payees": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SearchResultItem"
+                    }
+                  },
+                  "employees": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SearchResultItem"
+                    }
+                  },
+                  "projects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SearchResultItem"
+                    }
+                  },
+                  "hardware_assets": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SearchResultItem"
+                    }
+                  },
+                  "saas_subscriptions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SearchResultItem"
+                    }
+                  }
+                },
+                "required": [
+                  "payment_requests",
+                  "payees",
+                  "employees",
+                  "projects",
+                  "hardware_assets",
+                  "saas_subscriptions"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SearchResultItem"
+                }
+              }
+            },
+            "required": [
+              "query",
+              "total",
+              "groups",
+              "items"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SearchResultItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string",
+            "enum": [
+              "PaymentRequest",
+              "Payee",
+              "Employee",
+              "Project",
+              "HardwareAsset",
+              "SaasSubscription"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "deep_link": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "entity_type",
+          "title",
+          "subtitle",
+          "code",
+          "status",
+          "deep_link"
+        ]
       }
     },
     "parameters": {}
@@ -17587,6 +19155,1347 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SyncCambodiaHolidaysResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telegram/status": {
+      "get": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "Get current user Telegram account link status",
+        "responses": {
+          "200": {
+            "description": "Telegram link status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramLinkStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telegram/link-token": {
+      "post": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "Generate a short-lived Telegram verification link token and deep link",
+        "responses": {
+          "200": {
+            "description": "Generated link token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramLinkTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telegram/unlink": {
+      "post": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "Unlink Telegram chat from the current user account",
+        "responses": {
+          "200": {
+            "description": "Unlink result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramUnlinkResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telegram/webhook": {
+      "post": {
+        "tags": [
+          "Telegram"
+        ],
+        "summary": "Telegram Bot webhook for /start linking and inline Approve/Reject callbacks",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramWebhookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Webhook processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelegramWebhookResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid webhook secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports": {
+      "get": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "List import jobs with pagination and status filtering",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated import jobs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedImportJobs"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/{jobId}": {
+      "get": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Get import job details",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "jobId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Import job detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportJobResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/preview": {
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Dry-run preview for Excel / CSV / JSON imports without writing ledger rows",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Preview created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/imports/{jobId}/commit": {
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Transactionally commit validated preview rows into ledger tables",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "jobId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Import job committed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or transition error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/change-orders": {
+      "get": {
+        "tags": [
+          "ChangeOrders"
+        ],
+        "summary": "List commitment change orders with pagination and filtering",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "commitment_id",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated change orders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedChangeOrders"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ChangeOrders"
+        ],
+        "summary": "Create a commitment change order",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChangeOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created change order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/change-orders/{id}/approve": {
+      "post": {
+        "tags": [
+          "ChangeOrders"
+        ],
+        "summary": "Approve change order, update commitment total, and re-evaluate budget guardrail",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveChangeOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approved change order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeOrderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Budget guardrail hard block",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/change-orders/{id}/reject": {
+      "post": {
+        "tags": [
+          "ChangeOrders"
+        ],
+        "summary": "Reject a pending change order",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectChangeOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rejected change order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeOrderResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/batches": {
+      "get": {
+        "tags": [
+          "Reconciliation"
+        ],
+        "summary": "List uploaded bank statement batches",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated bank statement batches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBankBatches"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reconciliation"
+        ],
+        "summary": "Upload bank statement batch (JSON / CSV / XLSX)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBankBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created bank statement batch and lines",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankBatchDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/lines": {
+      "get": {
+        "tags": [
+          "Reconciliation"
+        ],
+        "summary": "List bank statement lines with server-driven pagination, filters, and tabCounts",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "batch_id",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated bank statement lines",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBankLines"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/suggest": {
+      "post": {
+        "tags": [
+          "Reconciliation"
+        ],
+        "summary": "Suggest fuzzy/exact matches between bank statement lines and posted payments",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconciliationSuggestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suggested matches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationSuggestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/lines/{id}/match": {
+      "post": {
+        "tags": [
+          "Reconciliation"
+        ],
+        "summary": "Confirm match between a bank statement line and a posted payment",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchBankLineRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched bank statement line",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Payment already matched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reconciliation/lines/{id}/unmatch": {
+      "post": {
+        "tags": [
+          "Reconciliation"
+        ],
+        "summary": "Unmatch a reconciled bank statement line",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unmatched bank statement line",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankLineResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast/cash-flow": {
+      "get": {
+        "tags": [
+          "Forecast"
+        ],
+        "summary": "3-6 month projected cash-flow forecast across installments, SaaS, payroll, and commitments",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "default": 6
+            },
+            "required": false,
+            "name": "months",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 12
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly cash-flow forecast",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashFlowForecastResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filter-presets": {
+      "get": {
+        "tags": [
+          "FilterPresets"
+        ],
+        "summary": "List personal and shared saved filter presets",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "required": false,
+            "name": "page_key",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved filter presets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterPresetListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FilterPresets"
+        ],
+        "summary": "Save a server-side filter preset for a workspace view",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFilterPresetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created filter preset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterPresetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/filter-presets/{id}": {
+      "delete": {
+        "tags": [
+          "FilterPresets"
+        ],
+        "summary": "Delete a saved filter preset",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted preset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteFilterPresetResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Unified Cmd+K global search across requests, payees, employees, projects, and IT assets",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Grouped global search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalSearchResponse"
                 }
               }
             }

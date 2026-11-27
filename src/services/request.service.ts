@@ -758,104 +758,198 @@ export async function emergencyOverridePaymentRequest(
   });
 }
 
+export async function approvePaymentRequestInTx(
+  tx: Prisma.TransactionClient,
+  actor: {
+    companyId: string;
+    userId: string;
+    ipAddress: string | null;
+    source?: string;
+    extraAudit?: Record<string, unknown>;
+  },
+  requestId: string,
+  input?: { note?: string | null },
+): Promise<PaymentRequestDto> {
+  const [req, member] = await Promise.all([
+    tx.paymentRequest.findFirst({
+      where: { id: requestId, company_id: actor.companyId },
+      include: {
+        approval_steps: { orderBy: { step_order: 'asc' } },
+      },
+    }),
+    tx.companyMember.findFirst({
+      where: { company_id: actor.companyId, user_id: actor.userId, is_active: true },
+    }),
+  ]);
+
+  if (!req) {
+    throw new AppError('NOT_FOUND', 'Payment request not found');
+  }
+  if (req.status !== 'PENDING_APPROVAL') {
+    throw new AppError('INVALID_TRANSITION', `Cannot approve request in status '${req.status}'`);
+  }
+  if (!member) {
+    throw new AppError('FORBIDDEN', 'Active company membership is required to approve');
+  }
+
+  // Server-enforced approval limit check
+  if (member.approval_limit_base.lt(req.base_amount)) {
+    throw new AppError(
+      'FORBIDDEN',
+      'Request amount exceeds your server-enforced approval limit',
+      {
+        approvalLimitBase: formatMoney(member.approval_limit_base),
+        requestedBase: formatMoney(req.base_amount),
+      },
+    );
+  }
+
+  const nextPending = req.approval_steps.find((s) => s.status === 'PENDING');
+  if (!nextPending) {
+    throw new AppError('INVALID_TRANSITION', 'No pending approval step found');
+  }
+
+  const isSuperApprover = member.role === 'COMPANY_OWNER' || member.role === 'DEVELOPER_ADMIN';
+  if (!isSuperApprover && member.role !== nextPending.required_role) {
+    throw new AppError(
+      'FORBIDDEN',
+      `Step ${nextPending.step_order} requires role '${nextPending.required_role}'`,
+    );
+  }
+
+  const now = new Date();
+  await tx.approvalStep.update({
+    where: { id: nextPending.id },
+    data: {
+      status: 'APPROVED',
+      approver_user_id: actor.userId,
+      decision_note: input?.note ?? null,
+      decided_at: now,
+    },
+  });
+
+  const remainingPending = req.approval_steps.filter(
+    (s) => s.id !== nextPending.id && s.status === 'PENDING',
+  );
+
+  const isFullyApproved = remainingPending.length === 0;
+  const updated = await tx.paymentRequest.update({
+    where: { id: req.id },
+    data: {
+      ...(isFullyApproved ? { status: 'APPROVED', approved_at: now } : {}),
+    },
+    include: {
+      approval_steps: { orderBy: { step_order: 'asc' } },
+    },
+  });
+
+  await recordAuditLog(tx, {
+    companyId: actor.companyId,
+    actorUserId: actor.userId,
+    entityType: 'PaymentRequest',
+    entityId: updated.id,
+    action: isFullyApproved ? 'payment_request.approve' : 'payment_request.approve_step',
+    beforeJson: { status: req.status, step_order: nextPending.step_order },
+    afterJson: {
+      status: updated.status,
+      step_order: nextPending.step_order,
+      decision_note: input?.note ?? null,
+      ...(actor.source ? { source: actor.source } : {}),
+      ...(actor.extraAudit ?? {}),
+    },
+    ipAddress: actor.ipAddress,
+  });
+
+  return serializeRequest(updated, updated.approval_steps);
+}
+
 export async function approvePaymentRequest(
   basePrisma: BasePrismaClient,
   requestId: string,
   input?: { note?: string | null },
 ): Promise<PaymentRequestDto> {
   const ctx = requireTenantContext();
+  return runWithTenantDb(basePrisma, async (tx) =>
+    approvePaymentRequestInTx(
+      tx,
+      {
+        companyId: ctx.companyId,
+        userId: ctx.userId,
+        ipAddress: ctx.ipAddress,
+      },
+      requestId,
+      input,
+    ),
+  );
+}
 
-  return runWithTenantDb(basePrisma, async (tx) => {
-    const [req, member] = await Promise.all([
-      tx.paymentRequest.findFirst({
-        where: { id: requestId, company_id: ctx.companyId },
-        include: {
-          approval_steps: { orderBy: { step_order: 'asc' } },
-        },
-      }),
-      tx.companyMember.findFirst({
-        where: { company_id: ctx.companyId, user_id: ctx.userId, is_active: true },
-      }),
-    ]);
+export async function rejectPaymentRequestInTx(
+  tx: Prisma.TransactionClient,
+  actor: {
+    companyId: string;
+    userId: string;
+    role: CompanyRole;
+    ipAddress: string | null;
+    source?: string;
+    extraAudit?: Record<string, unknown>;
+  },
+  requestId: string,
+  input: { note: string },
+): Promise<PaymentRequestDto> {
+  const req = await tx.paymentRequest.findFirst({
+    where: { id: requestId, company_id: actor.companyId },
+    include: { approval_steps: { orderBy: { step_order: 'asc' } } },
+  });
+  if (!req) {
+    throw new AppError('NOT_FOUND', 'Payment request not found');
+  }
+  if (req.status !== 'PENDING_APPROVAL') {
+    throw new AppError('INVALID_TRANSITION', `Cannot reject request in status '${req.status}'`);
+  }
+  if (actor.role === 'MEMBER') {
+    throw new AppError('FORBIDDEN', 'Members cannot reject approval requests');
+  }
 
-    if (!req) {
-      throw new AppError('NOT_FOUND', 'Payment request not found');
-    }
-    if (req.status !== 'PENDING_APPROVAL') {
-      throw new AppError('INVALID_TRANSITION', `Cannot approve request in status '${req.status}'`);
-    }
-    if (!member) {
-      throw new AppError('FORBIDDEN', 'Active company membership is required to approve');
-    }
-
-    // Server-enforced approval limit check
-    if (member.approval_limit_base.lt(req.base_amount)) {
-      throw new AppError(
-        'FORBIDDEN',
-        'Request amount exceeds your server-enforced approval limit',
-        {
-          approvalLimitBase: formatMoney(member.approval_limit_base),
-          requestedBase: formatMoney(req.base_amount),
-        },
-      );
-    }
-
-    const nextPending = req.approval_steps.find((s) => s.status === 'PENDING');
-    if (!nextPending) {
-      throw new AppError('INVALID_TRANSITION', 'No pending approval step found');
-    }
-
-    const isSuperApprover = member.role === 'COMPANY_OWNER' || member.role === 'DEVELOPER_ADMIN';
-    if (!isSuperApprover && member.role !== nextPending.required_role) {
-      throw new AppError(
-        'FORBIDDEN',
-        `Step ${nextPending.step_order} requires role '${nextPending.required_role}'`,
-      );
-    }
-
-    const now = new Date();
+  const now = new Date();
+  const pendingStep = req.approval_steps.find((s) => s.status === 'PENDING');
+  if (pendingStep) {
     await tx.approvalStep.update({
-      where: { id: nextPending.id },
+      where: { id: pendingStep.id },
       data: {
-        status: 'APPROVED',
-        approver_user_id: ctx.userId,
-        decision_note: input?.note ?? null,
+        status: 'REJECTED',
+        approver_user_id: actor.userId,
+        decision_note: input.note,
         decided_at: now,
       },
     });
+  }
 
-    const remainingPending = req.approval_steps.filter(
-      (s) => s.id !== nextPending.id && s.status === 'PENDING',
-    );
-
-    const isFullyApproved = remainingPending.length === 0;
-    const updated = await tx.paymentRequest.update({
-      where: { id: req.id },
-      data: {
-        ...(isFullyApproved ? { status: 'APPROVED', approved_at: now } : {}),
-      },
-      include: {
-        approval_steps: { orderBy: { step_order: 'asc' } },
-      },
-    });
-
-    await recordAuditLog(tx, {
-      companyId: ctx.companyId,
-      actorUserId: ctx.userId,
-      entityType: 'PaymentRequest',
-      entityId: updated.id,
-      action: isFullyApproved ? 'payment_request.approve' : 'payment_request.approve_step',
-      beforeJson: { status: req.status, step_order: nextPending.step_order },
-      afterJson: {
-        status: updated.status,
-        step_order: nextPending.step_order,
-        decision_note: input?.note ?? null,
-      },
-      ipAddress: ctx.ipAddress,
-    });
-
-    return serializeRequest(updated, updated.approval_steps);
+  const updated = await tx.paymentRequest.update({
+    where: { id: req.id },
+    data: {
+      status: 'REJECTED',
+      rejected_at: now,
+    },
+    include: { approval_steps: { orderBy: { step_order: 'asc' } } },
   });
+
+  await recordAuditLog(tx, {
+    companyId: actor.companyId,
+    actorUserId: actor.userId,
+    entityType: 'PaymentRequest',
+    entityId: updated.id,
+    action: 'payment_request.reject',
+    beforeJson: { status: req.status },
+    afterJson: {
+      status: updated.status,
+      note: input.note,
+      ...(actor.source ? { source: actor.source } : {}),
+      ...(actor.extraAudit ?? {}),
+    },
+    ipAddress: actor.ipAddress,
+  });
+
+  return serializeRequest(updated, updated.approval_steps);
 }
 
 export async function rejectPaymentRequest(
@@ -864,58 +958,19 @@ export async function rejectPaymentRequest(
   input: { note: string },
 ): Promise<PaymentRequestDto> {
   const ctx = requireTenantContext();
-
-  return runWithTenantDb(basePrisma, async (tx) => {
-    const req = await tx.paymentRequest.findFirst({
-      where: { id: requestId, company_id: ctx.companyId },
-      include: { approval_steps: { orderBy: { step_order: 'asc' } } },
-    });
-    if (!req) {
-      throw new AppError('NOT_FOUND', 'Payment request not found');
-    }
-    if (req.status !== 'PENDING_APPROVAL') {
-      throw new AppError('INVALID_TRANSITION', `Cannot reject request in status '${req.status}'`);
-    }
-    if (ctx.role === 'MEMBER') {
-      throw new AppError('FORBIDDEN', 'Members cannot reject approval requests');
-    }
-
-    const now = new Date();
-    const pendingStep = req.approval_steps.find((s) => s.status === 'PENDING');
-    if (pendingStep) {
-      await tx.approvalStep.update({
-        where: { id: pendingStep.id },
-        data: {
-          status: 'REJECTED',
-          approver_user_id: ctx.userId,
-          decision_note: input.note,
-          decided_at: now,
-        },
-      });
-    }
-
-    const updated = await tx.paymentRequest.update({
-      where: { id: req.id },
-      data: {
-        status: 'REJECTED',
-        rejected_at: now,
+  return runWithTenantDb(basePrisma, async (tx) =>
+    rejectPaymentRequestInTx(
+      tx,
+      {
+        companyId: ctx.companyId,
+        userId: ctx.userId,
+        role: ctx.role,
+        ipAddress: ctx.ipAddress,
       },
-      include: { approval_steps: { orderBy: { step_order: 'asc' } } },
-    });
-
-    await recordAuditLog(tx, {
-      companyId: ctx.companyId,
-      actorUserId: ctx.userId,
-      entityType: 'PaymentRequest',
-      entityId: updated.id,
-      action: 'payment_request.reject',
-      beforeJson: { status: req.status },
-      afterJson: { status: updated.status, note: input.note },
-      ipAddress: ctx.ipAddress,
-    });
-
-    return serializeRequest(updated, updated.approval_steps);
-  });
+      requestId,
+      input,
+    ),
+  );
 }
 
 export async function cancelPaymentRequest(

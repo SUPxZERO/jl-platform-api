@@ -240,6 +240,30 @@ enum CustomFieldStatus {
   PUBLISHED
 }
 
+enum ImportEntityType {
+  PAYEE
+  BUDGET_LINE
+  PAYMENT_REQUEST
+}
+
+enum ImportJobStatus {
+  PREVIEWED
+  COMMITTED
+  FAILED
+}
+
+enum BankMatchStatus {
+  UNMATCHED
+  SUGGESTED
+  MATCHED
+}
+
+enum ChangeOrderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Company {
   id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                     String
@@ -288,6 +312,12 @@ model Company {
   approval_rules           ApprovalRule[]
   numbering_sequences      NumberingSequence[]
   role_policies            RolePolicy[]
+  telegram_links           TelegramLink[]
+  import_jobs              ImportJob[]
+  bank_statement_batches   BankStatementBatch[]
+  bank_statement_lines     BankStatementLine[]
+  change_orders            ChangeOrder[]
+  saved_filter_presets     SavedFilterPreset[]
 
   @@map("companies")
 }
@@ -373,6 +403,14 @@ model User {
   projects_created        Project[]             @relation("ProjectCreator")
   activities_assigned     ProjectActivity[]     @relation("ActivityAssignee")
   risks_owned             RiskItem[]            @relation("RiskOwner")
+  telegram_links          TelegramLink[]
+  import_jobs_created     ImportJob[]           @relation("ImportJobCreator")
+  bank_batches_uploaded   BankStatementBatch[]  @relation("BankBatchUploader")
+  bank_lines_matched      BankStatementLine[]   @relation("BankLineMatcher")
+  change_orders_requested ChangeOrder[]         @relation("ChangeOrderRequester")
+  change_orders_approved  ChangeOrder[]         @relation("ChangeOrderApprover")
+  change_orders_rejected  ChangeOrder[]         @relation("ChangeOrderRejecter")
+  saved_filter_presets    SavedFilterPreset[]
 
   @@map("users")
 }
@@ -799,6 +837,7 @@ model Commitment {
   installments          Installment[]
   payments              Payment[]
   hardware_assets       HardwareAsset[]
+  change_orders         ChangeOrder[]
 
   @@unique([company_id, commitment_no])
   @@index([company_id, status])
@@ -880,6 +919,8 @@ model Payment {
   child_refunds         Payment[]       @relation("PaymentRefundParent")
   voided_by             User?           @relation("PaymentVoider", fields: [voided_by_user_id], references: [id], onDelete: SetNull)
   created_by            User?           @relation("PaymentCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+  matched_bank_lines    BankStatementLine[] @relation("MatchedBankLinePayment")
+  suggested_bank_lines  BankStatementLine[] @relation("SuggestedBankLinePayment")
 
   @@unique([company_id, voucher_no])
   @@index([company_id, status, paid_at])
@@ -1461,4 +1502,156 @@ model RolePolicy {
 
   @@unique([company_id, role])
   @@map("role_policies")
+}
+
+model TelegramLink {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String    @db.Uuid
+  user_id               String    @db.Uuid
+  link_token            String?   @unique
+  link_token_expires_at DateTime? @db.Timestamptz(6)
+  telegram_chat_id      String?
+  telegram_username     String?
+  verified_at           DateTime? @db.Timestamptz(6)
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime  @updatedAt @db.Timestamptz(6)
+
+  company               Company   @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user                  User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([company_id, user_id])
+  @@index([company_id, telegram_chat_id])
+  @@map("telegram_links")
+}
+
+model ImportJob {
+  id                  String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id          String           @db.Uuid
+  created_by_user_id  String?          @db.Uuid
+  entity_type         ImportEntityType
+  filename            String
+  source_format       String           @default("JSON")
+  status              ImportJobStatus  @default(PREVIEWED)
+  column_mapping_json Json             @default("{}") @db.JsonB
+  parsed_rows_json    Json             @default("[]") @db.JsonB
+  summary_json        Json             @default("{}") @db.JsonB
+  errors_json         Json             @default("[]") @db.JsonB
+  committed_at        DateTime?        @db.Timestamptz(6)
+  created_at          DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime         @updatedAt @db.Timestamptz(6)
+
+  company             Company          @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  created_by          User?            @relation("ImportJobCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, status, created_at(sort: Desc)])
+  @@map("import_jobs")
+}
+
+model BankStatementBatch {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id          String              @db.Uuid
+  batch_no            String
+  bank_name           String
+  account_no          String?
+  filename            String
+  currency_code       String              @default("USD")
+  statement_from      DateTime?           @db.Timestamptz(6)
+  statement_to        DateTime?           @db.Timestamptz(6)
+  total_lines         Int                 @default(0)
+  matched_lines       Int                 @default(0)
+  total_amount        Decimal             @default(0) @db.Decimal(19, 4)
+  uploaded_by_user_id String?             @db.Uuid
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime            @updatedAt @db.Timestamptz(6)
+
+  company             Company             @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  uploaded_by         User?               @relation("BankBatchUploader", fields: [uploaded_by_user_id], references: [id], onDelete: SetNull)
+  lines               BankStatementLine[]
+
+  @@unique([company_id, batch_no])
+  @@index([company_id, created_at(sort: Desc)])
+  @@map("bank_statement_batches")
+}
+
+model BankStatementLine {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id           String             @db.Uuid
+  batch_id             String             @db.Uuid
+  line_no              Int
+  statement_date       DateTime           @db.Timestamptz(6)
+  reference            String?
+  description          String
+  amount               Decimal            @db.Decimal(19, 4)
+  currency_code        String             @default("USD")
+  matched_payment_id   String?            @db.Uuid
+  suggested_payment_id String?            @db.Uuid
+  match_status         BankMatchStatus    @default(UNMATCHED)
+  match_confidence     Decimal?           @db.Decimal(5, 2)
+  matched_by_user_id   String?            @db.Uuid
+  matched_at           DateTime?          @db.Timestamptz(6)
+  created_at           DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime           @updatedAt @db.Timestamptz(6)
+
+  company              Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  batch                BankStatementBatch @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+  matched_payment      Payment?           @relation("MatchedBankLinePayment", fields: [matched_payment_id], references: [id], onDelete: SetNull)
+  suggested_payment    Payment?           @relation("SuggestedBankLinePayment", fields: [suggested_payment_id], references: [id], onDelete: SetNull)
+  matched_by           User?              @relation("BankLineMatcher", fields: [matched_by_user_id], references: [id], onDelete: SetNull)
+
+  @@unique([batch_id, line_no])
+  @@index([company_id, match_status, statement_date(sort: Desc)])
+  @@index([company_id, batch_id])
+  @@index([company_id, matched_payment_id])
+  @@map("bank_statement_lines")
+}
+
+model ChangeOrder {
+  id                        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                String            @db.Uuid
+  change_order_no           String
+  commitment_id             String            @db.Uuid
+  delta_amount              Decimal           @db.Decimal(19, 4)
+  delta_base_amount         Decimal           @db.Decimal(19, 4)
+  currency_code             String
+  exchange_rate_to_base     Decimal           @db.Decimal(19, 6)
+  base_currency_code        String
+  reason                    String
+  status                    ChangeOrderStatus @default(PENDING)
+  over_budget_justification String?
+  requested_by_user_id      String?           @db.Uuid
+  approved_by_user_id       String?           @db.Uuid
+  approved_at               DateTime?         @db.Timestamptz(6)
+  rejected_by_user_id       String?           @db.Uuid
+  rejected_at               DateTime?         @db.Timestamptz(6)
+  rejection_reason          String?
+  created_at                DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime          @updatedAt @db.Timestamptz(6)
+
+  company                   Company           @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  commitment                Commitment        @relation(fields: [commitment_id], references: [id], onDelete: Cascade)
+  requested_by              User?             @relation("ChangeOrderRequester", fields: [requested_by_user_id], references: [id], onDelete: SetNull)
+  approved_by               User?             @relation("ChangeOrderApprover", fields: [approved_by_user_id], references: [id], onDelete: SetNull)
+  rejected_by               User?             @relation("ChangeOrderRejecter", fields: [rejected_by_user_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, change_order_no])
+  @@index([company_id, commitment_id, status])
+  @@map("change_orders")
+}
+
+model SavedFilterPreset {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id        String   @db.Uuid
+  user_id           String   @db.Uuid
+  page_key          String
+  name              String
+  query_params_json Json     @default("{}") @db.JsonB
+  is_shared         Boolean  @default(false)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime @updatedAt @db.Timestamptz(6)
+
+  company           Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user              User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([company_id, page_key, user_id])
+  @@map("saved_filter_presets")
 }

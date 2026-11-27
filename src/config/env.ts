@@ -33,6 +33,8 @@ const envSchema = z.object({
   R2_PUBLIC_BASE_URL: z.string().optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_CHAT_ID: z.string().optional(),
+  TELEGRAM_BOT_USERNAME: z.string().optional(),
+  TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
   HOLIDAY_NAGER_URL: z
     .string()
     .url()
