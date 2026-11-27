@@ -24,6 +24,13 @@ const TENANT_MODELS_BY_COMPANY_ID = new Set<string>([
   'Installment',
   'Payment',
   'DocumentAttachment',
+  'Employee',
+  'PayrollBatch',
+  'PayrollLine',
+  'ExpenseClaim',
+  'CashAdvance',
+  'LeaveRequest',
+  'Holiday',
 ]);
 
 const READ_OPERATIONS = new Set<string>([

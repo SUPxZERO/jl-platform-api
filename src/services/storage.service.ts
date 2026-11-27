@@ -141,6 +141,23 @@ async function generatePresignedUrls(params: {
   };
 }
 
+export async function generatePresignedDownloadForKey(
+  storageKey: string,
+  mimeType = 'application/octet-stream',
+  expiresInSeconds = 900,
+): Promise<{ downloadUrl: string; expiresInSeconds: number; storageProvider: 'R2' | 'LOCAL_TEST' }> {
+  const signed = await generatePresignedUrls({
+    storageKey,
+    mimeType,
+    expiresInSeconds,
+  });
+  return {
+    downloadUrl: signed.downloadUrl,
+    expiresInSeconds,
+    storageProvider: signed.storageProvider,
+  };
+}
+
 export async function createPresignedAttachment(
   basePrisma: BasePrismaClient,
   input: {

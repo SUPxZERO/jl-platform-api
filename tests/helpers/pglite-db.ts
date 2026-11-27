@@ -15,6 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const MIGRATION_PATHS = [
   resolve(__dirname, '../../prisma/migrations/0001_m0_foundations/migration.sql'),
   resolve(__dirname, '../../prisma/migrations/0002_m1_core_finance/migration.sql'),
+  resolve(__dirname, '../../prisma/migrations/0003_m2_hr_schedule/migration.sql'),
 ];
 
 export interface TestDbContext {

@@ -1,7 +1,9 @@
 import ExcelJS from 'exceljs';
 import { runWithTenantDb, type BasePrismaClient } from '../db/rls-client.js';
 import { requireTenantContext } from '../db/tenant-context.js';
+import { AppError } from '../lib/errors.js';
 import { getDashboardOverview } from './dashboard.service.js';
+import { requireHrSalaryAccess } from './hr-employee.service.js';
 
 function styleHeaderRow(row: ExcelJS.Row): void {
   row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -184,5 +186,108 @@ export async function generateFinanceWorkbookXlsx(
   return {
     buffer: new Uint8Array(rawBuffer),
     filename: `jl-finance-export-${overview.fiscalYear}.xlsx`,
+  };
+}
+
+export async function generatePayrollWorkbookXlsx(
+  basePrisma: BasePrismaClient,
+  batchId: string,
+): Promise<{ buffer: Uint8Array; filename: string }> {
+  const ctx = requireTenantContext();
+
+  const batch = await runWithTenantDb(basePrisma, async (tx) => {
+    await requireHrSalaryAccess(tx, ctx);
+    const found = await tx.payrollBatch.findFirst({
+      where: { id: batchId, company_id: ctx.companyId },
+      include: {
+        company: { select: { name: true } },
+        payment_request: { select: { request_no: true, status: true } },
+        lines: {
+          include: {
+            employee: {
+              select: {
+                employee_code: true,
+                name: true,
+                job_title: true,
+                department: { select: { name: true } },
+              },
+            },
+          },
+          orderBy: { created_at: 'asc' },
+        },
+      },
+    });
+    if (!found) {
+      throw new AppError('NOT_FOUND', 'Payroll batch not found');
+    }
+    return found;
+  });
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'SEPAKAM JL Platform API';
+  workbook.created = new Date();
+
+  const summarySheet = workbook.addWorksheet('Payroll Summary');
+  summarySheet.columns = [
+    { header: 'Field', key: 'field', width: 28 },
+    { header: 'Value', key: 'value', width: 32 },
+  ];
+  styleHeaderRow(summarySheet.getRow(1));
+  summarySheet.addRows([
+    { field: 'Company', value: batch.company.name },
+    { field: 'Batch No', value: batch.batch_no },
+    { field: 'Title', value: batch.title },
+    { field: 'Period', value: `${batch.period_year}-${String(batch.period_month).padStart(2, '0')}` },
+    { field: 'Status', value: batch.status },
+    { field: 'Headcount', value: batch.lines.length },
+    { field: 'Currency', value: batch.currency_code },
+    { field: 'FX Rate to Base', value: Number(batch.exchange_rate_to_base.toFixed(6)) },
+    { field: 'Total Base Salary', value: Number(batch.total_base_salary.toFixed(4)) },
+    { field: 'Total Allowances', value: Number(batch.total_allowances.toFixed(4)) },
+    { field: 'Total Deductions', value: Number(batch.total_deductions.toFixed(4)) },
+    { field: 'Total Net Payroll', value: Number(batch.total_net_amount.toFixed(4)) },
+    { field: `Locked Base Amount (${batch.base_currency_code})`, value: Number(batch.base_amount.toFixed(4)) },
+    { field: 'Finance PaymentRequest', value: batch.payment_request?.request_no ?? '' },
+  ]);
+
+  const linesSheet = workbook.addWorksheet('Payroll Lines');
+  linesSheet.columns = [
+    { header: 'Employee Code', key: 'employee_code', width: 16 },
+    { header: 'Name', key: 'name', width: 26 },
+    { header: 'Department', key: 'department', width: 18 },
+    { header: 'Job Title', key: 'job_title', width: 22 },
+    { header: 'Base Salary', key: 'base_salary', width: 16 },
+    { header: 'Allowances', key: 'allowances', width: 16 },
+    { header: 'Advance Deductions', key: 'advance_deductions', width: 18 },
+    { header: 'Other Deductions', key: 'other_deductions', width: 16 },
+    { header: 'Net Amount', key: 'net_amount', width: 16 },
+    { header: 'Currency', key: 'currency', width: 10 },
+    { header: 'Base Net Amount', key: 'base_net_amount', width: 16 },
+    { header: 'Bank Name', key: 'bank_name', width: 18 },
+    { header: 'Bank Account No', key: 'bank_account_no', width: 20 },
+  ];
+  styleHeaderRow(linesSheet.getRow(1));
+  for (const l of batch.lines) {
+    linesSheet.addRow({
+      employee_code: l.employee.employee_code,
+      name: l.employee.name,
+      department: l.employee.department.name,
+      job_title: l.employee.job_title,
+      base_salary: Number(l.base_salary.toFixed(4)),
+      allowances: Number(l.allowances.toFixed(4)),
+      advance_deductions: Number(l.advance_deductions.toFixed(4)),
+      other_deductions: Number(l.other_deductions.toFixed(4)),
+      net_amount: Number(l.net_amount.toFixed(4)),
+      currency: l.currency_code,
+      base_net_amount: Number(l.base_net_amount.toFixed(4)),
+      bank_name: l.bank_name_snapshot ?? '',
+      bank_account_no: l.bank_account_no_snapshot ?? '',
+    });
+  }
+
+  const rawBuffer = await workbook.xlsx.writeBuffer();
+  return {
+    buffer: new Uint8Array(rawBuffer),
+    filename: `${batch.batch_no}.xlsx`,
   };
 }

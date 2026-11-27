@@ -113,6 +113,49 @@ enum AttachmentStatus {
   DELETED
 }
 
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum PayrollBatchStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum CashAdvanceStatus {
+  PENDING
+  APPROVED
+  PARTIALLY_SETTLED
+  SETTLED
+  REJECTED
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  UNPAID
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
 model Company {
   id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                     String
@@ -142,6 +185,13 @@ model Company {
   installments             Installment[]
   payments                 Payment[]
   document_attachments     DocumentAttachment[]
+  employees                Employee[]
+  payroll_batches          PayrollBatch[]
+  payroll_lines            PayrollLine[]
+  expense_claims           ExpenseClaim[]
+  cash_advances            CashAdvance[]
+  leave_requests           LeaveRequest[]
+  holidays                 Holiday[]
 
   @@map("companies")
 }
@@ -166,6 +216,11 @@ model Department {
   payment_requests PaymentRequest[]
   commitments      Commitment[]
   payments         Payment[]
+  employees        Employee[]
+  payroll_batches  PayrollBatch[]
+  expense_claims   ExpenseClaim[]
+  cash_advances    CashAdvance[]
+  leave_requests   LeaveRequest[]
 
   @@unique([company_id, code])
   @@index([company_id, status])
@@ -197,8 +252,16 @@ model User {
   approval_decisions   ApprovalStep[]        @relation("ApprovalStepActor")
   commitments_created  Commitment[]          @relation("CommitmentCreator")
   payments_created     Payment[]             @relation("PaymentCreator")
-  payments_voided      Payment[]             @relation("PaymentVoider")
-  attachments_uploaded DocumentAttachment[]  @relation("AttachmentUploader")
+  payments_voided         Payment[]             @relation("PaymentVoider")
+  attachments_uploaded    DocumentAttachment[]  @relation("AttachmentUploader")
+  employees_linked        Employee[]            @relation("EmployeeUser")
+  payroll_batches_created PayrollBatch[]        @relation("PayrollBatchCreator")
+  expense_claims_created  ExpenseClaim[]        @relation("ExpenseClaimCreator")
+  expense_claims_approved ExpenseClaim[]        @relation("ExpenseClaimApprover")
+  cash_advances_created   CashAdvance[]         @relation("CashAdvanceCreator")
+  cash_advances_approved  CashAdvance[]         @relation("CashAdvanceApprover")
+  leave_requests_created  LeaveRequest[]        @relation("LeaveRequestCreator")
+  leave_requests_reviewed LeaveRequest[]        @relation("LeaveRequestReviewer")
 
   @@map("users")
 }
@@ -211,6 +274,7 @@ model CompanyMember {
   role                CompanyRole @default(MEMBER)
   approval_limit_base Decimal     @default(0) @db.Decimal(19, 4)
   is_active           Boolean     @default(true)
+  ics_token_version   Int         @default(1)
   created_at          DateTime    @default(now()) @db.Timestamptz(6)
   updated_at          DateTime    @updatedAt @db.Timestamptz(6)
 
@@ -542,6 +606,8 @@ model PaymentRequest {
   approval_steps               ApprovalStep[]
   commitments                  Commitment[]
   payments                     Payment[]
+  payroll_batches              PayrollBatch[]
+  expense_claims               ExpenseClaim[]
 
   @@unique([company_id, request_no])
   @@index([company_id, status])
@@ -723,4 +789,240 @@ model DocumentAttachment {
 
   @@index([company_id, entity_type, entity_id])
   @@map("document_attachments")
+}
+
+model Employee {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id      String         @db.Uuid
+  department_id   String         @db.Uuid
+  user_id         String?        @db.Uuid
+  employee_code   String
+  name            String
+  job_title       String
+  email           String?
+  phone           String?
+  hire_date       DateTime?      @db.Timestamptz(6)
+  contract_doc_key String?
+  id_doc_key      String?
+  base_salary     Decimal        @db.Decimal(19, 4)
+  currency_code   String         @default("USD")
+  bank_name       String?
+  bank_account_no String?
+  status          EmployeeStatus @default(ACTIVE)
+  custom_fields   Json           @default("{}") @db.JsonB
+  created_at      DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime       @updatedAt @db.Timestamptz(6)
+
+  company         Company        @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department      Department     @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  user            User?          @relation("EmployeeUser", fields: [user_id], references: [id], onDelete: SetNull)
+  payroll_lines   PayrollLine[]
+  expense_claims  ExpenseClaim[]
+  cash_advances   CashAdvance[]
+  leave_requests  LeaveRequest[]
+
+  @@unique([company_id, employee_code])
+  @@index([company_id, status])
+  @@index([company_id, department_id])
+  @@map("employees")
+}
+
+model PayrollBatch {
+  id                    String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String             @db.Uuid
+  batch_no              String
+  period_year           Int
+  period_month          Int
+  department_id         String?            @db.Uuid
+  title                 String
+  description           String?
+  status                PayrollBatchStatus @default(DRAFT)
+  currency_code         String             @default("USD")
+  exchange_rate_to_base Decimal            @default(1) @db.Decimal(19, 6)
+  base_currency_code    String             @default("USD")
+  total_base_salary     Decimal            @default(0) @db.Decimal(19, 4)
+  total_allowances      Decimal            @default(0) @db.Decimal(19, 4)
+  total_deductions      Decimal            @default(0) @db.Decimal(19, 4)
+  total_net_amount      Decimal            @default(0) @db.Decimal(19, 4)
+  base_amount           Decimal            @default(0) @db.Decimal(19, 4)
+  payment_request_id    String?            @db.Uuid
+  created_by_user_id    String?            @db.Uuid
+  submitted_at          DateTime?          @db.Timestamptz(6)
+  custom_fields         Json               @default("{}") @db.JsonB
+  created_at            DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime           @updatedAt @db.Timestamptz(6)
+
+  company               Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department            Department?        @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  payment_request       PaymentRequest?    @relation(fields: [payment_request_id], references: [id], onDelete: SetNull)
+  created_by            User?              @relation("PayrollBatchCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+  lines                 PayrollLine[]
+  cash_advances_settled CashAdvance[]      @relation("CashAdvancePayrollBatch")
+
+  @@unique([company_id, batch_no])
+  @@index([company_id, period_year, period_month])
+  @@index([company_id, status])
+  @@map("payroll_batches")
+}
+
+model PayrollLine {
+  id                       String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id               String       @db.Uuid
+  payroll_batch_id         String       @db.Uuid
+  employee_id              String       @db.Uuid
+  cash_advance_id          String?      @db.Uuid
+  base_salary              Decimal      @db.Decimal(19, 4)
+  allowances               Decimal      @default(0) @db.Decimal(19, 4)
+  advance_deductions       Decimal      @default(0) @db.Decimal(19, 4)
+  other_deductions         Decimal      @default(0) @db.Decimal(19, 4)
+  net_amount               Decimal      @db.Decimal(19, 4)
+  currency_code            String
+  exchange_rate_to_base    Decimal      @db.Decimal(19, 6)
+  base_currency_code       String
+  base_net_amount          Decimal      @db.Decimal(19, 4)
+  bank_name_snapshot       String?
+  bank_account_no_snapshot String?
+  note                     String?
+  created_at               DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime     @updatedAt @db.Timestamptz(6)
+
+  company                  Company      @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  payroll_batch            PayrollBatch @relation(fields: [payroll_batch_id], references: [id], onDelete: Cascade)
+  employee                 Employee     @relation(fields: [employee_id], references: [id], onDelete: Restrict)
+  cash_advance             CashAdvance? @relation(fields: [cash_advance_id], references: [id], onDelete: SetNull)
+
+  @@unique([payroll_batch_id, employee_id])
+  @@index([company_id, payroll_batch_id])
+  @@index([company_id, employee_id])
+  @@map("payroll_lines")
+}
+
+model ExpenseClaim {
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String          @db.Uuid
+  claim_no              String
+  employee_id           String          @db.Uuid
+  department_id         String          @db.Uuid
+  title                 String
+  description           String?
+  claim_date            DateTime        @db.Timestamptz(6)
+  amount                Decimal         @db.Decimal(19, 4)
+  currency_code         String
+  exchange_rate_to_base Decimal         @db.Decimal(19, 6)
+  base_currency_code    String
+  base_amount           Decimal         @db.Decimal(19, 4)
+  receipt_doc_key       String?
+  status                ClaimStatus     @default(PENDING)
+  approved_by_user_id   String?         @db.Uuid
+  approved_at           DateTime?       @db.Timestamptz(6)
+  rejection_reason      String?
+  payment_request_id    String?         @db.Uuid
+  custom_fields         Json            @default("{}") @db.JsonB
+  created_by_user_id    String?         @db.Uuid
+  created_at            DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime        @updatedAt @db.Timestamptz(6)
+
+  company               Company         @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  employee              Employee        @relation(fields: [employee_id], references: [id], onDelete: Restrict)
+  department            Department      @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  approved_by           User?           @relation("ExpenseClaimApprover", fields: [approved_by_user_id], references: [id], onDelete: SetNull)
+  created_by            User?           @relation("ExpenseClaimCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+  payment_request       PaymentRequest? @relation(fields: [payment_request_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, claim_no])
+  @@index([company_id, status])
+  @@index([company_id, employee_id])
+  @@map("expense_claims")
+}
+
+model CashAdvance {
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String            @db.Uuid
+  advance_no            String
+  employee_id           String            @db.Uuid
+  department_id         String            @db.Uuid
+  title                 String
+  reason                String?
+  requested_date        DateTime          @default(now()) @db.Timestamptz(6)
+  amount                Decimal           @db.Decimal(19, 4)
+  settled_amount        Decimal           @default(0) @db.Decimal(19, 4)
+  currency_code         String
+  exchange_rate_to_base Decimal           @db.Decimal(19, 6)
+  base_currency_code    String
+  base_amount           Decimal           @db.Decimal(19, 4)
+  status                CashAdvanceStatus @default(PENDING)
+  settlement_method     String?
+  settlement_note       String?
+  approved_by_user_id   String?           @db.Uuid
+  approved_at           DateTime?         @db.Timestamptz(6)
+  settled_at            DateTime?         @db.Timestamptz(6)
+  payroll_batch_id      String?           @db.Uuid
+  custom_fields         Json              @default("{}") @db.JsonB
+  created_by_user_id    String?           @db.Uuid
+  created_at            DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime          @updatedAt @db.Timestamptz(6)
+
+  company               Company           @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  employee              Employee          @relation(fields: [employee_id], references: [id], onDelete: Restrict)
+  department            Department        @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  approved_by           User?             @relation("CashAdvanceApprover", fields: [approved_by_user_id], references: [id], onDelete: SetNull)
+  created_by            User?             @relation("CashAdvanceCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+  payroll_batch         PayrollBatch?     @relation("CashAdvancePayrollBatch", fields: [payroll_batch_id], references: [id], onDelete: SetNull)
+  payroll_lines         PayrollLine[]
+
+  @@unique([company_id, advance_no])
+  @@index([company_id, status])
+  @@index([company_id, employee_id])
+  @@map("cash_advances")
+}
+
+model LeaveRequest {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id          String             @db.Uuid
+  request_no          String
+  employee_id         String             @db.Uuid
+  department_id       String             @db.Uuid
+  leave_type          LeaveType
+  start_date          DateTime           @db.Timestamptz(6)
+  end_date            DateTime           @db.Timestamptz(6)
+  days_count          Decimal            @db.Decimal(5, 2)
+  reason              String?
+  status              LeaveRequestStatus @default(PENDING)
+  reviewed_by_user_id String?            @db.Uuid
+  reviewed_at         DateTime?          @db.Timestamptz(6)
+  review_note         String?
+  custom_fields       Json               @default("{}") @db.JsonB
+  created_by_user_id  String?            @db.Uuid
+  created_at          DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime           @updatedAt @db.Timestamptz(6)
+
+  company             Company            @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  employee            Employee           @relation(fields: [employee_id], references: [id], onDelete: Restrict)
+  department          Department         @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  reviewed_by         User?              @relation("LeaveRequestReviewer", fields: [reviewed_by_user_id], references: [id], onDelete: SetNull)
+  created_by          User?              @relation("LeaveRequestCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, request_no])
+  @@index([company_id, status, start_date, end_date])
+  @@index([company_id, employee_id])
+  @@map("leave_requests")
+}
+
+model Holiday {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id        String   @db.Uuid
+  date              DateTime @db.Timestamptz(6)
+  name              String
+  is_public_holiday Boolean  @default(true)
+  country_code      String   @default("KH")
+  is_custom         Boolean  @default(false)
+  source            String   @default("MANUAL")
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime @updatedAt @db.Timestamptz(6)
+
+  company           Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([company_id, date, country_code, name])
+  @@index([company_id, date])
+  @@map("holidays")
 }

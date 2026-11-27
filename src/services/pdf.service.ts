@@ -9,6 +9,7 @@ import { runWithTenantDb, type BasePrismaClient } from '../db/rls-client.js';
 import { requireTenantContext } from '../db/tenant-context.js';
 import { AppError } from '../lib/errors.js';
 import { formatMoney, formatRate } from '../lib/money.js';
+import { requireHrSalaryAccess } from './hr-employee.service.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FONTS_DIR = resolve(__dirname, '../../assets/fonts');
@@ -572,5 +573,203 @@ export async function generatePurchaseOrderPdf(
   return {
     bytes,
     filename: `${data.commitment_no}.pdf`,
+  };
+}
+
+export async function generatePayrollSummaryPdf(
+  basePrisma: BasePrismaClient,
+  batchId: string,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const ctx = requireTenantContext();
+  const data = await runWithTenantDb(basePrisma, async (tx) => {
+    await requireHrSalaryAccess(tx, ctx);
+    const batch = await tx.payrollBatch.findFirst({
+      where: { id: batchId, company_id: ctx.companyId },
+      include: {
+        company: true,
+        department: true,
+        payment_request: { select: { request_no: true, status: true } },
+        lines: {
+          include: {
+            employee: {
+              select: {
+                employee_code: true,
+                name: true,
+                department: { select: { name: true } },
+              },
+            },
+          },
+          orderBy: { created_at: 'asc' },
+        },
+      },
+    });
+    if (!batch) {
+      throw new AppError('NOT_FOUND', 'Payroll batch not found');
+    }
+    return batch;
+  });
+
+  const fonts = await loadFonts();
+  const pdfDoc = await PDFDocument.create();
+  pdfDoc.registerFontkit(fontkit);
+
+  const interRegular = await pdfDoc.embedFont(fonts.interRegular, { subset: false });
+  const interBold = await pdfDoc.embedFont(fonts.interBold, { subset: false });
+  const khmerRegular = await pdfDoc.embedFont(fonts.khmerRegular, { subset: false });
+  const khmerBold = await pdfDoc.embedFont(fonts.khmerBold, { subset: false });
+
+  const verificationUrl = `${env.WEB_APP_URL}/hr/payroll/${data.id}`;
+  const qrPngBuffer = await QRCode.toBuffer(verificationUrl, {
+    width: 140,
+    margin: 1,
+    color: { dark: '#1E293B', light: '#FFFFFF' },
+  });
+  const qrImage = await pdfDoc.embedPng(qrPngBuffer);
+
+  const page = pdfDoc.addPage([595.28, 841.89]);
+  const { width, height } = page.getSize();
+  const accent = parseHexColor(data.company.accent_color);
+  const slate = rgb(0.118, 0.161, 0.231);
+  const gold = rgb(0.788, 0.604, 0.18);
+  const muted = rgb(0.392, 0.455, 0.545);
+  const border = rgb(0.886, 0.91, 0.941);
+
+  page.drawRectangle({ x: 0, y: height - 108, width, height: 108, color: slate });
+  page.drawRectangle({
+    x: 0,
+    y: height - 112,
+    width,
+    height: 4,
+    color: rgb(accent.r, accent.g, accent.b),
+  });
+  page.drawRectangle({ x: 40, y: height - 30, width: 48, height: 3, color: gold });
+
+  page.drawText(data.company.name, {
+    x: 40,
+    y: height - 58,
+    size: 19,
+    font: khmerBold,
+    color: rgb(1, 1, 1),
+  });
+  page.drawText(data.company.legal_name, {
+    x: 40,
+    y: height - 84,
+    size: 9.5,
+    font: interBold,
+    color: rgb(0.88, 0.91, 0.95),
+  });
+
+  page.drawRectangle({ x: width - 112, y: height - 96, width: 72, height: 72, color: rgb(1, 1, 1) });
+  page.drawImage(qrImage, { x: width - 108, y: height - 92, width: 64, height: 64 });
+
+  page.drawText('តារាងសង្ខេបប្រាក់បៀវត្សប្រចាំខែ / MONTHLY PAYROLL SUMMARY', {
+    x: 40,
+    y: height - 146,
+    size: 12.5,
+    font: khmerBold,
+    color: slate,
+  });
+  page.drawText(
+    `Batch: ${data.batch_no}  |  Period: ${data.period_year}-${String(data.period_month).padStart(2, '0')}  |  Status: ${data.status}  |  Staff: ${data.lines.length}`,
+    {
+      x: 40,
+      y: height - 166,
+      size: 9,
+      font: interBold,
+      color: rgb(accent.r, accent.g, accent.b),
+    },
+  );
+
+  // Batch Totals Summary Card
+  page.drawRectangle({
+    x: 40,
+    y: height - 270,
+    width: width - 80,
+    height: 88,
+    borderColor: border,
+    borderWidth: 1,
+    color: rgb(0.984, 0.988, 0.992),
+  });
+
+  page.drawText(
+    `Total Base: ${formatMoney(data.total_base_salary)} ${data.currency_code}   |   Allowances: ${formatMoney(data.total_allowances)} ${data.currency_code}`,
+    { x: 52, y: height - 204, size: 9, font: interRegular, color: slate },
+  );
+  page.drawText(
+    `Deductions: ${formatMoney(data.total_deductions)} ${data.currency_code}   |   Net Payroll: ${formatMoney(data.total_net_amount)} ${data.currency_code}`,
+    { x: 52, y: height - 224, size: 9.5, font: interBold, color: slate },
+  );
+  page.drawText(
+    `Locked FX: ${formatMoney(data.base_amount)} ${data.base_currency_code} (Rate ${formatRate(data.exchange_rate_to_base)})   |   Finance Req: ${data.payment_request?.request_no ?? 'Not Submitted'}`,
+    { x: 52, y: height - 246, size: 8.5, font: interRegular, color: muted },
+  );
+
+  // Employee Payroll Lines Table Header
+  let tableY = height - 298;
+  page.drawRectangle({ x: 40, y: tableY - 6, width: width - 80, height: 22, color: slate });
+  page.drawText('Code', { x: 46, y: tableY, size: 8.5, font: interBold, color: rgb(1, 1, 1) });
+  page.drawText('Employee / បុគ្គលិក', { x: 102, y: tableY, size: 8.5, font: khmerBold, color: rgb(1, 1, 1) });
+  page.drawText('Base', { x: 280, y: tableY, size: 8.5, font: interBold, color: rgb(1, 1, 1) });
+  page.drawText('Allow.', { x: 350, y: tableY, size: 8.5, font: interBold, color: rgb(1, 1, 1) });
+  page.drawText('Deduct.', { x: 410, y: tableY, size: 8.5, font: interBold, color: rgb(1, 1, 1) });
+  page.drawText('Net Pay', { x: 478, y: tableY, size: 8.5, font: interBold, color: rgb(1, 1, 1) });
+
+  tableY -= 22;
+  for (const line of data.lines.slice(0, 14)) {
+    const deductions = line.advance_deductions.plus(line.other_deductions);
+    page.drawText(line.employee.employee_code, { x: 46, y: tableY, size: 8.5, font: interRegular, color: slate });
+    page.drawText(line.employee.name.slice(0, 26), { x: 102, y: tableY, size: 8.5, font: khmerRegular, color: slate });
+    page.drawText(formatMoney(line.base_salary), { x: 280, y: tableY, size: 8.5, font: interRegular, color: slate });
+    page.drawText(formatMoney(line.allowances), { x: 350, y: tableY, size: 8.5, font: interRegular, color: slate });
+    page.drawText(formatMoney(deductions), { x: 410, y: tableY, size: 8.5, font: interRegular, color: slate });
+    page.drawText(formatMoney(line.net_amount), { x: 478, y: tableY, size: 8.5, font: interBold, color: slate });
+    page.drawLine({
+      start: { x: 40, y: tableY - 5 },
+      end: { x: width - 40, y: tableY - 5 },
+      thickness: 0.5,
+      color: border,
+    });
+    tableY -= 20;
+  }
+
+  // Signature Blocks
+  const sigBaseY = 175;
+  const sigWidth = (width - 100) / 3;
+  const sigBlocks = [
+    { km: 'រៀបចំដោយ (HR)', en: 'Prepared By' },
+    { km: 'ត្រួតពិនិត្យដោយ', en: 'Checked By' },
+    { km: 'អនុម័តដោយ', en: 'Approved By' },
+  ];
+  sigBlocks.forEach((sig, idx) => {
+    const x = 40 + idx * (sigWidth + 10);
+    page.drawRectangle({
+      x,
+      y: sigBaseY - 76,
+      width: sigWidth,
+      height: 76,
+      borderColor: border,
+      borderWidth: 1,
+    });
+    page.drawText(sig.km, { x: x + 10, y: sigBaseY - 20, size: 9, font: khmerBold, color: slate });
+    page.drawText(sig.en, { x: x + 10, y: sigBaseY - 34, size: 8, font: interRegular, color: muted });
+    page.drawLine({
+      start: { x: x + 12, y: sigBaseY - 62 },
+      end: { x: x + sigWidth - 12, y: sigBaseY - 62 },
+      thickness: 0.75,
+      color: muted,
+    });
+  });
+
+  page.drawText(`Restricted HR/Manager Export | Verify: ${verificationUrl}`, {
+    x: 40,
+    y: 48,
+    size: 8,
+    font: interRegular,
+    color: muted,
+  });
+
+  return {
+    bytes: await pdfDoc.save(),
+    filename: `${data.batch_no}-summary.pdf`,
   };
 }

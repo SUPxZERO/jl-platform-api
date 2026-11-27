@@ -120,3 +120,66 @@ export function verifyTotpCode(secretBase32: string, code: string, label: string
   const delta = totp.validate({ token: code.trim(), window: 1 });
   return delta !== null;
 }
+
+export interface IcsFeedTokenPayload {
+  companyId: string;
+  userId: string;
+  version: number;
+  dept?: string;
+}
+
+export function signIcsFeedToken(payload: IcsFeedTokenPayload): string {
+  const compact = {
+    cid: payload.companyId,
+    uid: payload.userId,
+    ver: payload.version,
+    ...(payload.dept ? { dept: payload.dept } : {}),
+  };
+  const encoded = Buffer.from(JSON.stringify(compact), 'utf8').toString('base64url');
+  const sig = createHmac('sha256', env.AUTH_SECRET).update(`ics:${encoded}`).digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+export function verifyIcsFeedToken(token: string): IcsFeedTokenPayload | null {
+  const parts = token.split('.');
+  if (parts.length !== 2) {
+    return null;
+  }
+  const encoded = parts[0];
+  const sig = parts[1];
+  if (!encoded || !sig) {
+    return null;
+  }
+  const expectedSig = createHmac('sha256', env.AUTH_SECRET)
+    .update(`ics:${encoded}`)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as {
+      cid?: unknown;
+      uid?: unknown;
+      ver?: unknown;
+      dept?: unknown;
+    };
+    if (
+      typeof parsed.cid !== 'string' ||
+      typeof parsed.uid !== 'string' ||
+      typeof parsed.ver !== 'number' ||
+      !Number.isInteger(parsed.ver)
+    ) {
+      return null;
+    }
+    return {
+      companyId: parsed.cid,
+      userId: parsed.uid,
+      version: parsed.ver,
+      ...(typeof parsed.dept === 'string' && parsed.dept.length > 0 ? { dept: parsed.dept } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
