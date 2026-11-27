@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DepartmentStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum CompanyRole {
+  DEVELOPER_ADMIN
+  COMPANY_OWNER
+  DEPARTMENT_LEAD
+  FINANCE_OFFICER
+  MEMBER
+}
+
+model Company {
+  id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                     String
+  legal_name               String
+  logo_url                 String?
+  accent_color             String                  @default("#B3202F")
+  fiscal_year_start_month  Int                     @default(1)
+  created_at               DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                @updatedAt @db.Timestamptz(6)
+
+  departments              Department[]
+  members                  CompanyMember[]
+  sessions                 Session[]
+  currencies               Currency[]
+  custom_field_definitions CustomFieldDefinition[]
+  audit_logs               AuditLog[]
+
+  @@map("companies")
+}
+
+model Department {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id   String           @db.Uuid
+  code         String
+  name         String
+  head_user_id String?          @db.Uuid
+  status       DepartmentStatus @default(ACTIVE)
+  created_at   DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime         @updatedAt @db.Timestamptz(6)
+
+  company      Company          @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  head_user    User?            @relation("DepartmentHead", fields: [head_user_id], references: [id], onDelete: SetNull)
+  members      CompanyMember[]
+
+  @@unique([company_id, code])
+  @@index([company_id, status])
+  @@map("departments")
+}
+
+model User {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String          @unique
+  name             String
+  password_hash    String
+  totp_secret      String?
+  totp_enabled     Boolean         @default(false)
+  preferred_locale String          @default("km")
+  created_at       DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime        @updatedAt @db.Timestamptz(6)
+
+  memberships      CompanyMember[]
+  sessions         Session[]
+  headed_depts     Department[]    @relation("DepartmentHead")
+  audit_logs       AuditLog[]      @relation("AuditActor")
+
+  @@map("users")
+}
+
+model CompanyMember {
+  id                  String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id          String      @db.Uuid
+  user_id             String      @db.Uuid
+  department_id       String?     @db.Uuid
+  role                CompanyRole @default(MEMBER)
+  approval_limit_base Decimal     @default(0) @db.Decimal(19, 4)
+  is_active           Boolean     @default(true)
+  created_at          DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime    @updatedAt @db.Timestamptz(6)
+
+  company             Company     @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user                User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  department          Department? @relation(fields: [department_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, user_id])
+  @@index([company_id, department_id])
+  @@map("company_members")
+}
+
+model Session {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id          String    @db.Uuid
+  user_id             String    @db.Uuid
+  token_hash          String    @unique
+  two_factor_verified Boolean   @default(false)
+  expires_at          DateTime  @db.Timestamptz(6)
+  revoked_at          DateTime? @db.Timestamptz(6)
+  ip_address          String?
+  user_agent          String?
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+
+  company             Company   @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user                User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([company_id, user_id])
+  @@index([expires_at])
+  @@map("sessions")
+}
+
+model Currency {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id     String   @db.Uuid
+  code           String
+  name           String
+  symbol         String
+  decimal_places Int      @default(2)
+  is_base        Boolean  @default(false)
+  is_active      Boolean  @default(true)
+  rate_to_base   Decimal  @db.Decimal(19, 6)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @updatedAt @db.Timestamptz(6)
+
+  company        Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([company_id, code])
+  @@index([company_id, is_active])
+  @@map("currencies")
+}
+
+model CustomFieldDefinition {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id   String   @db.Uuid
+  entity_type  String
+  field_key    String
+  label        String
+  field_type   String
+  is_required  Boolean  @default(false)
+  options_json Json?
+  sort_order   Int      @default(0)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @updatedAt @db.Timestamptz(6)
+
+  company      Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([company_id, entity_type, field_key])
+  @@index([company_id, entity_type])
+  @@map("custom_field_definitions")
+}
+
+model AuditLog {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id    String   @db.Uuid
+  actor_user_id String?  @db.Uuid
+  entity_type   String
+  entity_id     String
+  action        String
+  before_json   Json?
+  after_json    Json?
+  ip_address    String?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  company       Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  actor         User?    @relation("AuditActor", fields: [actor_user_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, created_at(sort: Desc)])
+  @@index([company_id, entity_type, entity_id])
+  @@map("audit_logs")
+}

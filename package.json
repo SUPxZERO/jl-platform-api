@@ -1,0 +1,50 @@
+{
+  "name": "jl-platform-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SEPAKAM JL Multi-Company Internal Operations Platform API (M0 Foundations)",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
+    "lint": "eslint src tests",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "test": "vitest run",
+    "openapi:export": "tsx src/scripts/export-openapi.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx src/db/seed.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@hono/zod-openapi": "^1.6.3",
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "^1.7.28",
+    "fontkit": "^3.0.0",
+    "hono": "^4.13.23",
+    "otpauth": "^9.6.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.16.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.14",
+    "eslint": "^10.15.0",
+    "pglite-prisma-adapter": "^0.7.2",
+    "prettier": "^3.5.3",
+    "prisma": "7.10.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
