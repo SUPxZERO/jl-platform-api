@@ -111,7 +111,7 @@ export async function seedCleanSlate(basePrisma: BasePrismaClient): Promise<Seed
         where: { company_id: companyId, code: 'USD' },
       });
       if (!existingUsd) {
-        await tx.currency.create({
+        const usd = await tx.currency.create({
           data: {
             company_id: companyId,
             code: 'USD',
@@ -123,13 +123,24 @@ export async function seedCleanSlate(basePrisma: BasePrismaClient): Promise<Seed
             rate_to_base: new Prisma.Decimal('1.000000'),
           },
         });
+        await tx.exchangeRateHistory.create({
+          data: {
+            company_id: companyId,
+            currency_id: usd.id,
+            currency_code: 'USD',
+            base_currency_code: 'USD',
+            rate_to_base: new Prisma.Decimal('1.000000'),
+            source: 'SYSTEM',
+            note: 'Initial base currency seed',
+          },
+        });
       }
 
       const existingKhr = await tx.currency.findFirst({
         where: { company_id: companyId, code: 'KHR' },
       });
       if (!existingKhr) {
-        await tx.currency.create({
+        const khr = await tx.currency.create({
           data: {
             company_id: companyId,
             code: 'KHR',
@@ -139,6 +150,17 @@ export async function seedCleanSlate(basePrisma: BasePrismaClient): Promise<Seed
             is_base: false,
             is_active: true,
             rate_to_base: new Prisma.Decimal('4065.000000'),
+          },
+        });
+        await tx.exchangeRateHistory.create({
+          data: {
+            company_id: companyId,
+            currency_id: khr.id,
+            currency_code: 'KHR',
+            base_currency_code: 'USD',
+            rate_to_base: new Prisma.Decimal('4065.000000'),
+            source: 'SYSTEM',
+            note: 'Initial KHR reference rate seed',
           },
         });
       }

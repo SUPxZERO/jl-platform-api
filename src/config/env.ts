@@ -5,6 +5,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
   APP_URL: z.string().url().default('http://localhost:3001'),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
+  WEB_APP_URL: z.string().url().default('http://localhost:3000'),
   DATABASE_URL: z
     .string()
     .min(1)
@@ -16,6 +17,22 @@ const envSchema = z.object({
     .transform((v) => v === 'true'),
   SESSION_TTL_HOURS: z.coerce.number().int().positive().default(24),
   TOTP_ISSUER: z.string().min(1).default('SEPAKAM JL Platform'),
+  FX_SYNC_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  FX_API_URL: z
+    .string()
+    .url()
+    .default('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies'),
+  OPEN_EXCHANGE_RATES_APP_ID: z.string().optional(),
+  R2_ENDPOINT: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_PUBLIC_BASE_URL: z.string().optional(),
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_CHAT_ID: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

@@ -9,8 +9,21 @@ const TENANT_MODELS_BY_COMPANY_ID = new Set<string>([
   'CompanyMember',
   'Session',
   'Currency',
+  'ExchangeRateHistory',
   'CustomFieldDefinition',
   'AuditLog',
+  'Budget',
+  'BudgetLine',
+  'PlanItem',
+  'BudgetTransfer',
+  'RequestType',
+  'Payee',
+  'PaymentRequest',
+  'ApprovalStep',
+  'Commitment',
+  'Installment',
+  'Payment',
+  'DocumentAttachment',
 ]);
 
 const READ_OPERATIONS = new Set<string>([

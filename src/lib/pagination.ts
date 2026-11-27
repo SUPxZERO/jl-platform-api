@@ -6,6 +6,8 @@ export const ListQuerySchema = z.object({
   tab: z.string().trim().min(1).max(64).optional(),
   dept: z.string().trim().min(1).max(64).optional(),
   q: z.string().trim().max(200).optional(),
+  status: z.string().trim().min(1).max(64).optional(),
+  currency: z.string().trim().min(1).max(16).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
   sortBy: z.string().trim().min(1).max(64).default('created_at'),

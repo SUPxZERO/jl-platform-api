@@ -12,10 +12,10 @@ import {
 } from '../../src/db/rls-client.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const MIGRATION_PATH = resolve(
-  __dirname,
-  '../../prisma/migrations/0001_m0_foundations/migration.sql',
-);
+const MIGRATION_PATHS = [
+  resolve(__dirname, '../../prisma/migrations/0001_m0_foundations/migration.sql'),
+  resolve(__dirname, '../../prisma/migrations/0002_m1_core_finance/migration.sql'),
+];
 
 export interface TestDbContext {
   pglite: PGlite;
@@ -30,8 +30,10 @@ export async function createPgliteTestDb(): Promise<TestDbContext> {
   });
   await pglite.waitReady;
 
-  const migrationSql = await readFile(MIGRATION_PATH, 'utf8');
-  await pglite.exec(migrationSql);
+  for (const migrationPath of MIGRATION_PATHS) {
+    const migrationSql = await readFile(migrationPath, 'utf8');
+    await pglite.exec(migrationSql);
+  }
 
   const adapter = new PrismaPGlite(pglite);
   const basePrisma = new PrismaClient({ adapter });

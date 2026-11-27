@@ -29,7 +29,7 @@ export function createApp(basePrisma: BasePrismaClient): OpenAPIHono {
       title: 'SEPAKAM JL Platform API',
       version: '0.1.0',
       description:
-        'Multi-company internal operations platform API (M0 Foundations: Auth + 2FA, Double-Defence RLS, Departments, Currencies, Audit Logs, Khmer PDF Preview).',
+        'Multi-company internal operations platform API (M0 Foundations + M1 Core & Finance: Currency Engine, Budgets, Guardrails, Requests, Approvals, Commitments, Payments, R2 Presign, Khmer PDF Vouchers & ExcelJS).',
     },
     servers: [
       {

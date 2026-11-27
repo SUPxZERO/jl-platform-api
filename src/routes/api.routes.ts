@@ -42,6 +42,7 @@ import {
   listDepartments,
 } from '../services/department.service.js';
 import { generateKhmerVoucherPreviewPdf } from '../services/pdf.service.js';
+import { registerM1Routes } from './m1.routes.js';
 
 export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Variables: AuthVariables }> {
   const api = new OpenAPIHono<{ Variables: AuthVariables }>({
@@ -216,6 +217,27 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   api.use('/audit-logs', requireAuth);
   api.use('/audit-logs/*', requireAuth);
   api.use('/exports/*', requireAuth);
+  api.use('/budgets', requireAuth);
+  api.use('/budgets/*', requireAuth);
+  api.use('/budget-lines', requireAuth);
+  api.use('/budget-lines/*', requireAuth);
+  api.use('/budget-transfers', requireAuth);
+  api.use('/budget-transfers/*', requireAuth);
+  api.use('/plan-items', requireAuth);
+  api.use('/plan-items/*', requireAuth);
+  api.use('/request-types', requireAuth);
+  api.use('/request-types/*', requireAuth);
+  api.use('/payees', requireAuth);
+  api.use('/payees/*', requireAuth);
+  api.use('/requests', requireAuth);
+  api.use('/requests/*', requireAuth);
+  api.use('/commitments', requireAuth);
+  api.use('/commitments/*', requireAuth);
+  api.use('/payments', requireAuth);
+  api.use('/payments/*', requireAuth);
+  api.use('/documents', requireAuth);
+  api.use('/documents/*', requireAuth);
+  api.use('/dashboard/*', requireAuth);
 
   api.openapi(
     createRoute({
@@ -515,6 +537,8 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
       });
     },
   );
+
+  registerM1Routes(api, basePrisma);
 
   return api;
 }
