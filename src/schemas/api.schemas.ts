@@ -211,6 +211,8 @@ export const AuditLogSchema = z
     id: z.string().uuid(),
     company_id: z.string().uuid(),
     actor_user_id: z.string().uuid().nullable(),
+    actor_name: z.string().nullable().optional(),
+    actor_email: z.string().nullable().optional(),
     entity_type: z.string(),
     entity_id: z.string(),
     action: z.string(),

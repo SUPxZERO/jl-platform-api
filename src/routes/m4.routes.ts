@@ -175,6 +175,7 @@ export function registerM4Routes(
           content: { 'application/json': { schema: TelegramWebhookResponseSchema } },
         },
         403: { description: 'Invalid webhook secret', content: { 'application/json': { schema: ApiErrorSchema } } },
+        429: { description: 'Rate limit exceeded', content: { 'application/json': { schema: ApiErrorSchema } } },
       },
     }),
     async (c) => {

@@ -18,6 +18,7 @@ const MIGRATION_PATHS = [
   resolve(__dirname, '../../prisma/migrations/0003_m2_hr_schedule/migration.sql'),
   resolve(__dirname, '../../prisma/migrations/0004_m3_it_ops_studio/migration.sql'),
   resolve(__dirname, '../../prisma/migrations/0005_m4_controls_integrations/migration.sql'),
+  resolve(__dirname, '../../prisma/migrations/0006_m5_hardening_backups/migration.sql'),
 ];
 
 export interface TestDbContext {

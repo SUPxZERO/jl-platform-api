@@ -1,7 +1,86 @@
 import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from '../config/env.js';
+
+export const MAX_PRESIGN_TTL_SECONDS = 900;
+export const MIN_PRESIGN_TTL_SECONDS = 30;
+const localObjectFallbackStore = new Map<string, Buffer>();
+
+export function resolveShortPresignTtl(requestedSeconds?: number): number {
+  const base = requestedSeconds ?? env.R2_PRESIGN_TTL_SECONDS;
+  if (!Number.isFinite(base) || base < MIN_PRESIGN_TTL_SECONDS || base > MAX_PRESIGN_TTL_SECONDS) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      `Presigned URL TTL must be between ${MIN_PRESIGN_TTL_SECONDS} and ${MAX_PRESIGN_TTL_SECONDS} seconds`,
+    );
+  }
+  return Math.floor(base);
+}
+
+function resolveLocalArtifactPath(storageKey: string): string {
+  const baseDir = env.BACKUP_LOCAL_DIR
+    ? resolve(env.BACKUP_LOCAL_DIR)
+    : resolve(tmpdir(), 'jl-platform-storage');
+  const sanitizedKey = storageKey.replace(/^\/+/, '').replace(/\.\./g, '_');
+  return resolve(baseDir, sanitizedKey);
+}
+
+export async function putObjectBuffer(
+  storageKey: string,
+  payload: Buffer | Uint8Array,
+  contentType: string,
+): Promise<{ storageProvider: 'R2' | 'LOCAL_TEST'; sizeBytes: number }> {
+  const buf = Buffer.isBuffer(payload) ? payload : Buffer.from(payload);
+  const r2 = createR2Client();
+  if (!r2) {
+    localObjectFallbackStore.set(storageKey, buf);
+    const localPath = resolveLocalArtifactPath(storageKey);
+    await mkdir(dirname(localPath), { recursive: true });
+    await writeFile(localPath, buf);
+    return { storageProvider: 'LOCAL_TEST', sizeBytes: buf.length };
+  }
+
+  await r2.client.send(
+    new PutObjectCommand({
+      Bucket: r2.bucket,
+      Key: storageKey,
+      Body: buf,
+      ContentType: contentType,
+    }),
+  );
+  return { storageProvider: 'R2', sizeBytes: buf.length };
+}
+
+export async function getObjectBuffer(storageKey: string): Promise<Buffer | null> {
+  const r2 = createR2Client();
+  if (!r2) {
+    const cached = localObjectFallbackStore.get(storageKey);
+    if (cached) return cached;
+    try {
+      return await readFile(resolveLocalArtifactPath(storageKey));
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const res = await r2.client.send(
+      new GetObjectCommand({
+        Bucket: r2.bucket,
+        Key: storageKey,
+      }),
+    );
+    if (!res.Body) return null;
+    const bytes = await res.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  } catch {
+    return null;
+  }
+}
 import { runWithTenantDb, type BasePrismaClient } from '../db/rls-client.js';
 import { requireTenantContext } from '../db/tenant-context.js';
 import { AppError } from '../lib/errors.js';
@@ -107,12 +186,13 @@ async function generatePresignedUrls(params: {
   mimeType: string;
   expiresInSeconds: number;
 }): Promise<{ uploadUrl: string; downloadUrl: string; storageProvider: 'R2' | 'LOCAL_TEST' }> {
+  const ttl = resolveShortPresignTtl(params.expiresInSeconds);
   const r2 = createR2Client();
   if (!r2) {
     const encodedKey = encodeURIComponent(params.storageKey);
     return {
-      uploadUrl: `${env.APP_URL}/api/v1/documents/local-put?key=${encodedKey}`,
-      downloadUrl: `${env.APP_URL}/api/v1/documents/local-get?key=${encodedKey}`,
+      uploadUrl: `${env.APP_URL}/api/v1/documents/local-put?key=${encodedKey}&ttl=${ttl}`,
+      downloadUrl: `${env.APP_URL}/api/v1/documents/local-get?key=${encodedKey}&ttl=${ttl}`,
       storageProvider: 'LOCAL_TEST',
     };
   }
@@ -128,15 +208,13 @@ async function generatePresignedUrls(params: {
   });
 
   const [uploadUrl, downloadUrl] = await Promise.all([
-    getSignedUrl(r2.client, putCmd, { expiresIn: params.expiresInSeconds }),
-    getSignedUrl(r2.client, getCmd, { expiresIn: params.expiresInSeconds }),
+    getSignedUrl(r2.client, putCmd, { expiresIn: ttl }),
+    getSignedUrl(r2.client, getCmd, { expiresIn: ttl }),
   ]);
 
   return {
     uploadUrl,
-    downloadUrl: env.R2_PUBLIC_BASE_URL
-      ? `${env.R2_PUBLIC_BASE_URL.replace(/\/$/, '')}/${params.storageKey}`
-      : downloadUrl,
+    downloadUrl,
     storageProvider: 'R2',
   };
 }
@@ -144,16 +222,17 @@ async function generatePresignedUrls(params: {
 export async function generatePresignedDownloadForKey(
   storageKey: string,
   mimeType = 'application/octet-stream',
-  expiresInSeconds = 900,
+  expiresInSeconds?: number,
 ): Promise<{ downloadUrl: string; expiresInSeconds: number; storageProvider: 'R2' | 'LOCAL_TEST' }> {
+  const ttl = resolveShortPresignTtl(expiresInSeconds);
   const signed = await generatePresignedUrls({
     storageKey,
     mimeType,
-    expiresInSeconds,
+    expiresInSeconds: ttl,
   });
   return {
     downloadUrl: signed.downloadUrl,
-    expiresInSeconds,
+    expiresInSeconds: ttl,
     storageProvider: signed.storageProvider,
   };
 }
@@ -171,7 +250,7 @@ export async function createPresignedAttachment(
   },
 ): Promise<PresignAttachmentResult> {
   const ctx = requireTenantContext();
-  const expiresInSeconds = 900;
+  const expiresInSeconds = resolveShortPresignTtl();
   const safeName = sanitizeFileName(input.file_name);
   const storageKey = `companies/${ctx.companyId}/${input.entity_type.toLowerCase()}/${input.entity_id}/${randomUUID()}-${safeName}`;
 
@@ -271,16 +350,17 @@ export async function getDocumentDownloadUrl(
       throw new AppError('NOT_FOUND', 'Document attachment not found');
     }
 
+    const ttl = resolveShortPresignTtl();
     const signed = await generatePresignedUrls({
       storageKey: existing.storage_key,
       mimeType: existing.mime_type,
-      expiresInSeconds: 900,
+      expiresInSeconds: ttl,
     });
 
     return {
       attachment: serializeAttachment(existing),
       downloadUrl: signed.downloadUrl,
-      expiresInSeconds: 900,
+      expiresInSeconds: ttl,
     };
   });
 }

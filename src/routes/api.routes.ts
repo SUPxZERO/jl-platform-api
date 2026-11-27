@@ -11,6 +11,10 @@ import {
   type AuthVariables,
 } from '../middleware/auth.middleware.js';
 import {
+  createInMemoryRateLimitStore,
+  createRateLimitMiddleware,
+} from '../middleware/rate-limit.middleware.js';
+import {
   AuthSessionResponseSchema,
   CompanyResponseSchema,
   CreateCurrencyRequestSchema,
@@ -28,6 +32,7 @@ import {
   UpdateCompanyRequestSchema,
   VerifyTwoFactorRequestSchema,
 } from '../schemas/api.schemas.js';
+import { AuditLogListQuerySchema } from '../schemas/m5.schemas.js';
 import { listAuditLogs } from '../services/audit.service.js';
 import {
   loginWithPassword,
@@ -46,6 +51,7 @@ import { registerM1Routes } from './m1.routes.js';
 import { registerM2Routes } from './m2.routes.js';
 import { registerM3Routes } from './m3.routes.js';
 import { registerM4Routes } from './m4.routes.js';
+import { registerM5Routes } from './m5.routes.js';
 
 export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Variables: AuthVariables }> {
   const api = new OpenAPIHono<{ Variables: AuthVariables }>({
@@ -62,6 +68,32 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   });
 
   const requireAuth = createRequireAuthMiddleware(basePrisma);
+  const rateLimitStore = createInMemoryRateLimitStore();
+
+  api.use(
+    '/auth/login',
+    createRateLimitMiddleware(rateLimitStore, {
+      bucket: 'auth.login',
+      limit: 20,
+      windowMs: 60_000,
+    }),
+  );
+  api.use(
+    '/auth/verify-2fa',
+    createRateLimitMiddleware(rateLimitStore, {
+      bucket: 'auth.verify_2fa',
+      limit: 15,
+      windowMs: 60_000,
+    }),
+  );
+  api.use(
+    '/telegram/webhook',
+    createRateLimitMiddleware(rateLimitStore, {
+      bucket: 'telegram.webhook',
+      limit: 60,
+      windowMs: 60_000,
+    }),
+  );
 
   // 1. Health
   api.openapi(
@@ -111,6 +143,7 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
         400: { description: 'Validation error', content: { 'application/json': { schema: ApiErrorSchema } } },
         401: { description: 'Invalid credentials', content: { 'application/json': { schema: ApiErrorSchema } } },
         403: { description: 'No active company membership', content: { 'application/json': { schema: ApiErrorSchema } } },
+        429: { description: 'Rate limit exceeded', content: { 'application/json': { schema: ApiErrorSchema } } },
       },
     }),
     async (c) => {
@@ -161,6 +194,7 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
         },
         400: { description: 'Validation error', content: { 'application/json': { schema: ApiErrorSchema } } },
         401: { description: 'Invalid TOTP or challenge token', content: { 'application/json': { schema: ApiErrorSchema } } },
+        429: { description: 'Rate limit exceeded', content: { 'application/json': { schema: ApiErrorSchema } } },
       },
     }),
     async (c) => {
@@ -266,6 +300,7 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   api.use('/filter-presets', requireAuth);
   api.use('/filter-presets/*', requireAuth);
   api.use('/search', requireAuth);
+  api.use('/security/*', requireAuth);
 
   api.openapi(
     createRoute({
@@ -482,13 +517,14 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
       tags: ['Audit'],
       summary: 'List company audit logs with backend pagination and filtering',
       request: {
-        query: ListQuerySchema,
+        query: AuditLogListQuerySchema,
       },
       responses: {
         200: {
           description: 'Paginated audit logs',
           content: { 'application/json': { schema: PaginatedAuditLogsSchema } },
         },
+        400: { description: 'Validation error', content: { 'application/json': { schema: ApiErrorSchema } } },
         401: { description: 'Unauthenticated', content: { 'application/json': { schema: ApiErrorSchema } } },
       },
     }),
@@ -570,6 +606,7 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   registerM1Routes(api, basePrisma);
   registerM2Routes(api, basePrisma);
   registerM4Routes(api, basePrisma);
+  registerM5Routes(api, basePrisma);
 
   return api;
 }

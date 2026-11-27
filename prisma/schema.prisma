@@ -264,6 +264,19 @@ enum ChangeOrderStatus {
   REJECTED
 }
 
+enum BackupRunKind {
+  FULL_DB_AES256
+  COMPANY_ARCHIVE
+}
+
+enum BackupRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  VERIFIED
+}
+
 model Company {
   id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                     String
@@ -318,6 +331,7 @@ model Company {
   bank_statement_lines     BankStatementLine[]
   change_orders            ChangeOrder[]
   saved_filter_presets     SavedFilterPreset[]
+  backup_runs              BackupRun[]
 
   @@map("companies")
 }
@@ -411,6 +425,7 @@ model User {
   change_orders_approved  ChangeOrder[]         @relation("ChangeOrderApprover")
   change_orders_rejected  ChangeOrder[]         @relation("ChangeOrderRejecter")
   saved_filter_presets    SavedFilterPreset[]
+  backup_runs_triggered   BackupRun[]           @relation("BackupRunTrigger")
 
   @@map("users")
 }
@@ -1654,4 +1669,28 @@ model SavedFilterPreset {
 
   @@index([company_id, page_key, user_id])
   @@map("saved_filter_presets")
+}
+
+model BackupRun {
+  id                   String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id           String?         @db.Uuid
+  kind                 BackupRunKind
+  status               BackupRunStatus @default(PENDING)
+  r2_key               String?
+  mirror_status        Json            @default("{}") @db.JsonB
+  sha256_checksum      String?
+  size_bytes           Int             @default(0)
+  triggered_by_user_id String?         @db.Uuid
+  error_message        String?
+  metadata_json        Json            @default("{}") @db.JsonB
+  created_at           DateTime        @default(now()) @db.Timestamptz(6)
+  completed_at         DateTime?       @db.Timestamptz(6)
+  restored_verified_at DateTime?       @db.Timestamptz(6)
+
+  company              Company?        @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  triggered_by         User?           @relation("BackupRunTrigger", fields: [triggered_by_user_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, kind, created_at(sort: Desc)])
+  @@index([status, created_at(sort: Desc)])
+  @@map("backup_runs")
 }
