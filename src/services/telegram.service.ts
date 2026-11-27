@@ -100,3 +100,30 @@ export async function sendOverdueInstallmentAlert(params: {
 
   return sendTelegramMessage(text);
 }
+
+export async function sendItRenewalAlert(params: {
+  companyName: string;
+  assetKind: 'SAAS' | 'DOMAIN' | 'SSL';
+  assetName: string;
+  expiryDateIso: string;
+  daysRemaining: number;
+  thresholdDays: number;
+  cost?: string;
+  currencyCode?: string;
+}): Promise<TelegramSendResult> {
+  const label =
+    params.assetKind === 'SAAS'
+      ? 'SaaS Subscription Renewal'
+      : params.assetKind === 'DOMAIN'
+        ? 'Domain Expiry'
+        : 'SSL Certificate Expiry';
+  const costLine =
+    params.cost && params.currencyCode ? `\nCost: ${params.cost} ${params.currencyCode}` : '';
+  const text = [
+    `🔔 <b>[${params.companyName}] ${label} (${params.thresholdDays}-Day Alert)</b>`,
+    `Asset: <b>${params.assetName}</b>`,
+    `Expires: ${params.expiryDateIso.slice(0, 10)} (${params.daysRemaining} day(s) remaining)${costLine}`,
+  ].join('\n');
+
+  return sendTelegramMessage(text);
+}

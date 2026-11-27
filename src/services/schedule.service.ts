@@ -367,7 +367,13 @@ export async function syncCambodiaHolidays(
 
 export interface ScheduleEventDto {
   id: string;
-  event_type: 'INSTALLMENT_DUE' | 'EMPLOYEE_LEAVE' | 'HOLIDAY';
+  event_type:
+    | 'INSTALLMENT_DUE'
+    | 'EMPLOYEE_LEAVE'
+    | 'HOLIDAY'
+    | 'SAAS_RENEWAL'
+    | 'DOMAIN_EXPIRY'
+    | 'SSL_EXPIRY';
   title: string;
   start_date: string;
   end_date: string;
@@ -400,11 +406,19 @@ async function queryScheduleEventsInTx(
   params: { start: Date; end: Date; dept?: string },
 ): Promise<{
   events: ScheduleEventDto[];
-  counts: { installments: number; leaves: number; holidays: number; total: number };
+  counts: {
+    installments: number;
+    leaves: number;
+    holidays: number;
+    saas_renewals: number;
+    domain_expiries: number;
+    ssl_expiries: number;
+    total: number;
+  };
 }> {
   const deptId = await resolveDepartmentFilter(tx, companyId, params.dept);
 
-  const [installments, leaves, holidays] = await Promise.all([
+  const [installments, leaves, holidays, saasSubscriptions, domainAssets] = await Promise.all([
     tx.installment.findMany({
       where: {
         company_id: companyId,
@@ -444,7 +458,80 @@ async function queryScheduleEventsInTx(
       },
       orderBy: { date: 'asc' },
     }),
+    tx.saasSubscription.findMany({
+      where: {
+        company_id: companyId,
+        status: 'ACTIVE',
+        renewal_date: { gte: params.start, lte: params.end },
+        ...(deptId ? { department_id: deptId } : {}),
+      },
+      orderBy: { renewal_date: 'asc' },
+    }),
+    tx.domainSslAsset.findMany({
+      where: {
+        company_id: companyId,
+        status: { in: ['ACTIVE', 'EXPIRING_SOON'] },
+        ...(deptId ? { department_id: deptId } : {}),
+        OR: [
+          { domain_expiry_date: { gte: params.start, lte: params.end } },
+          { ssl_expiry_date: { gte: params.start, lte: params.end } },
+        ],
+      },
+      orderBy: { domain_expiry_date: 'asc' },
+    }),
   ]);
+
+  const domainExpiryEvents: ScheduleEventDto[] = [];
+  const sslExpiryEvents: ScheduleEventDto[] = [];
+
+  for (const asset of domainAssets) {
+    if (
+      asset.domain_expiry_date.getTime() >= params.start.getTime() &&
+      asset.domain_expiry_date.getTime() <= params.end.getTime()
+    ) {
+      domainExpiryEvents.push({
+        id: `domain:${asset.id}`,
+        event_type: 'DOMAIN_EXPIRY',
+        title: `Domain Renewal: ${asset.domain_name}`,
+        start_date: asset.domain_expiry_date.toISOString(),
+        end_date: asset.domain_expiry_date.toISOString(),
+        all_day: true,
+        department_id: asset.department_id,
+        status: asset.status,
+        reference_id: asset.id,
+        metadata: {
+          domain_name: asset.domain_name,
+          registrar: asset.registrar,
+          auto_renew: asset.auto_renew,
+          cost: asset.cost.toFixed(4),
+          currency_code: asset.currency_code,
+        },
+      });
+    }
+
+    if (
+      asset.ssl_expiry_date &&
+      asset.ssl_expiry_date.getTime() >= params.start.getTime() &&
+      asset.ssl_expiry_date.getTime() <= params.end.getTime()
+    ) {
+      sslExpiryEvents.push({
+        id: `ssl:${asset.id}`,
+        event_type: 'SSL_EXPIRY',
+        title: `SSL Expiry: ${asset.domain_name}`,
+        start_date: asset.ssl_expiry_date.toISOString(),
+        end_date: asset.ssl_expiry_date.toISOString(),
+        all_day: true,
+        department_id: asset.department_id,
+        status: asset.status,
+        reference_id: asset.id,
+        metadata: {
+          domain_name: asset.domain_name,
+          registrar: asset.registrar,
+          auto_renew: asset.auto_renew,
+        },
+      });
+    }
+  }
 
   const events: ScheduleEventDto[] = [
     ...installments.map((inst) => ({
@@ -499,6 +586,27 @@ async function queryScheduleEventsInTx(
         source: hol.source,
       },
     })),
+    ...saasSubscriptions.map((sub) => ({
+      id: `saas:${sub.id}`,
+      event_type: 'SAAS_RENEWAL' as const,
+      title: `SaaS Renewal: ${sub.name} (${sub.vendor})`,
+      start_date: sub.renewal_date.toISOString(),
+      end_date: sub.renewal_date.toISOString(),
+      all_day: true,
+      department_id: sub.department_id,
+      status: sub.status,
+      reference_id: sub.id,
+      metadata: {
+        vendor: sub.vendor,
+        billing_cycle: sub.billing_cycle,
+        seat_count: sub.seat_count,
+        cost: sub.cost.toFixed(4),
+        currency_code: sub.currency_code,
+        auto_renew: sub.auto_renew,
+      },
+    })),
+    ...domainExpiryEvents,
+    ...sslExpiryEvents,
   ];
 
   events.sort((a, b) => a.start_date.localeCompare(b.start_date));
@@ -509,6 +617,9 @@ async function queryScheduleEventsInTx(
       installments: installments.length,
       leaves: leaves.length,
       holidays: holidays.length,
+      saas_renewals: saasSubscriptions.length,
+      domain_expiries: domainExpiryEvents.length,
+      ssl_expiries: sslExpiryEvents.length,
       total: events.length,
     },
   };
@@ -522,7 +633,15 @@ export async function getScheduleEvents(
   meta: {
     start: string;
     end: string;
-    counts: { installments: number; leaves: number; holidays: number; total: number };
+    counts: {
+      installments: number;
+      leaves: number;
+      holidays: number;
+      saas_renewals: number;
+      domain_expiries: number;
+      ssl_expiries: number;
+      total: number;
+    };
   };
 }> {
   const ctx = requireTenantContext();

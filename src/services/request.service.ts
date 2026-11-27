@@ -14,7 +14,12 @@ import {
   type PaginatedResult,
 } from '../lib/pagination.js';
 import { recordAuditLog } from './audit.service.js';
+import {
+  allocateNextSequence,
+  resolveMatchingApprovalRuleSteps,
+} from './admin-studio.service.js';
 import { getBudgetLineAvailability } from './budget.service.js';
+import { validateCustomFieldsForEntity } from './custom-fields.service.js';
 import { sendBudgetOverrunAlert, sendPendingApprovalAlert } from './telegram.service.js';
 
 export interface ApprovalStepDto {
@@ -386,15 +391,27 @@ export async function createPaymentRequest(
       }
     }
 
+    const validatedCustomFields = await validateCustomFieldsForEntity(
+      tx,
+      ctx.companyId,
+      'PAYMENT_REQUEST',
+      input.custom_fields,
+    );
+
     const baseCurr = await tx.currency.findFirst({
       where: { company_id: ctx.companyId, is_base: true },
     });
     const currCode = (input.currency_code ?? baseCurr?.code ?? 'USD').toUpperCase();
     const snapshot = await resolveCurrencySnapshot(tx, ctx.companyId, currCode, amounts.total);
 
-    const seq = (await tx.paymentRequest.count({ where: { company_id: ctx.companyId } })) + 1;
-    const year = new Date().getUTCFullYear();
-    const requestNo = `REQ-${year}-${String(seq).padStart(4, '0')}`;
+    const existingCount = await tx.paymentRequest.count({ where: { company_id: ctx.companyId } });
+    const requestNo = await allocateNextSequence(
+      tx,
+      ctx.companyId,
+      'PAYMENT_REQUEST',
+      'REQ',
+      existingCount,
+    );
 
     const created = await tx.paymentRequest.create({
       data: {
@@ -419,7 +436,7 @@ export async function createPaymentRequest(
         base_amount: snapshot.baseAmount,
         over_budget_justification: input.over_budget_justification ?? null,
         needed_by_date: input.needed_by_date ? new Date(input.needed_by_date) : null,
-        custom_fields: (input.custom_fields ?? {}) as Prisma.InputJsonValue,
+        custom_fields: validatedCustomFields as Prisma.InputJsonValue,
       },
     });
 
@@ -601,7 +618,14 @@ export async function submitPaymentRequest(
       where: { payment_request_id: req.id, company_id: ctx.companyId },
     });
 
-    const stepDefs = parseApprovalFlow(req.request_type?.approval_flow_json, req.base_amount);
+    const ruleSteps = await resolveMatchingApprovalRuleSteps(tx, {
+      companyId: ctx.companyId,
+      departmentId: req.department_id,
+      requestTypeId: req.request_type_id,
+      baseAmount: req.base_amount,
+    });
+    const stepDefs =
+      ruleSteps ?? parseApprovalFlow(req.request_type?.approval_flow_json, req.base_amount);
     const createdSteps = [];
     for (const def of stepDefs) {
       const step = await tx.approvalStep.create({

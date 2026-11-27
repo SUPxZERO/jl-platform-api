@@ -44,6 +44,7 @@ import {
 import { generateKhmerVoucherPreviewPdf } from '../services/pdf.service.js';
 import { registerM1Routes } from './m1.routes.js';
 import { registerM2Routes } from './m2.routes.js';
+import { registerM3Routes } from './m3.routes.js';
 
 export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Variables: AuthVariables }> {
   const api = new OpenAPIHono<{ Variables: AuthVariables }>({
@@ -245,6 +246,12 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
   api.use('/holidays/*', requireAuth);
   api.use('/schedule/events', requireAuth);
   api.use('/schedule/ics-token', requireAuth);
+  api.use('/it', requireAuth);
+  api.use('/it/*', requireAuth);
+  api.use('/projects', requireAuth);
+  api.use('/projects/*', requireAuth);
+  api.use('/admin', requireAuth);
+  api.use('/admin/*', requireAuth);
 
   api.openapi(
     createRoute({
@@ -545,6 +552,7 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
     },
   );
 
+  registerM3Routes(api, basePrisma);
   registerM1Routes(api, basePrisma);
   registerM2Routes(api, basePrisma);
 

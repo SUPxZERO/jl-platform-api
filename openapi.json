@@ -774,6 +774,4022 @@
           }
         }
       },
+      "PaginatedSaasSubscriptions": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaasSubscription"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "SaasSubscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "billing_cycle": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "ANNUAL",
+              "CUSTOM"
+            ]
+          },
+          "seat_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "cost": {
+            "type": "string"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "exchange_rate_to_base": {
+            "type": "string"
+          },
+          "base_currency_code": {
+            "type": "string"
+          },
+          "base_cost": {
+            "type": "string"
+          },
+          "renewal_date": {
+            "type": "string"
+          },
+          "auto_renew": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {},
+          "created_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "department_id",
+          "name",
+          "vendor",
+          "billing_cycle",
+          "seat_count",
+          "cost",
+          "currency_code",
+          "exchange_rate_to_base",
+          "base_currency_code",
+          "base_cost",
+          "renewal_date",
+          "auto_renew",
+          "status",
+          "notes",
+          "created_by_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "SaasSubscriptionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SaasSubscription"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateSaasSubscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "vendor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "billing_cycle": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "ANNUAL",
+              "CUSTOM"
+            ],
+            "default": "MONTHLY"
+          },
+          "seat_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "default": 1
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "renewal_date": {
+            "type": "string"
+          },
+          "auto_renew": {
+            "type": "boolean",
+            "default": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "CANCELLED",
+              "EXPIRED"
+            ],
+            "default": "ACTIVE"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "vendor",
+          "cost",
+          "renewal_date"
+        ]
+      },
+      "UpdateSaasSubscriptionRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "vendor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "billing_cycle": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "QUARTERLY",
+              "ANNUAL",
+              "CUSTOM"
+            ]
+          },
+          "seat_count": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "renewal_date": {
+            "type": "string"
+          },
+          "auto_renew": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "PaginatedDomainSslAssets": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainSslAsset"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "DomainSslAsset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "domain_name": {
+            "type": "string"
+          },
+          "registrar": {
+            "type": "string"
+          },
+          "ssl_expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain_expiry_date": {
+            "type": "string"
+          },
+          "auto_renew": {
+            "type": "boolean"
+          },
+          "cost": {
+            "type": "string"
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "exchange_rate_to_base": {
+            "type": "string"
+          },
+          "base_currency_code": {
+            "type": "string"
+          },
+          "base_cost": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "EXPIRING_SOON",
+              "EXPIRED",
+              "TRANSFERRED",
+              "CANCELLED"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {},
+          "created_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "department_id",
+          "domain_name",
+          "registrar",
+          "ssl_expiry_date",
+          "domain_expiry_date",
+          "auto_renew",
+          "cost",
+          "currency_code",
+          "exchange_rate_to_base",
+          "base_currency_code",
+          "base_cost",
+          "status",
+          "notes",
+          "created_by_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "DomainSslAssetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DomainSslAsset"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateDomainSslAssetRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "domain_name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 255
+          },
+          "registrar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "ssl_expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain_expiry_date": {
+            "type": "string"
+          },
+          "auto_renew": {
+            "type": "boolean",
+            "default": true
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0.0000"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "EXPIRING_SOON",
+              "EXPIRED",
+              "TRANSFERRED",
+              "CANCELLED"
+            ],
+            "default": "ACTIVE"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "domain_name",
+          "registrar",
+          "domain_expiry_date"
+        ]
+      },
+      "UpdateDomainSslAssetRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "registrar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "ssl_expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain_expiry_date": {
+            "type": "string"
+          },
+          "auto_renew": {
+            "type": "boolean"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "EXPIRING_SOON",
+              "EXPIRED",
+              "TRANSFERRED",
+              "CANCELLED"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "PaginatedHardwareAssets": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HardwareAsset"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "HardwareAsset": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "asset_tag": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "model_name": {
+            "type": "string"
+          },
+          "serial_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warranty_expiry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purchase_cost": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "purchase_commitment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assigned_employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assigned_employee_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "ASSIGNED",
+              "MAINTENANCE",
+              "RETIRED",
+              "LOST"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {},
+          "created_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "department_id",
+          "asset_tag",
+          "category",
+          "model_name",
+          "serial_number",
+          "warranty_expiry",
+          "purchase_cost",
+          "currency_code",
+          "purchase_commitment_id",
+          "assigned_employee_id",
+          "status",
+          "notes",
+          "created_by_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "HardwareAssetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HardwareAsset"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateHardwareAssetRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "asset_tag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "model_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "serial_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "warranty_expiry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purchase_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "purchase_commitment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assigned_employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "ASSIGNED",
+              "MAINTENANCE",
+              "RETIRED",
+              "LOST"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "asset_tag",
+          "category",
+          "model_name"
+        ]
+      },
+      "UpdateHardwareAssetRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "model_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "serial_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "warranty_expiry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purchase_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "purchase_commitment_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assigned_employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "ASSIGNED",
+              "MAINTENANCE",
+              "RETIRED",
+              "LOST"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "PaginatedItTicketRequests": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItTicketRequest"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ItTicketRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ticket_no": {
+            "type": "string"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "requester_user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigned_to_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_kind": {
+            "type": "string",
+            "enum": [
+              "PURCHASE",
+              "SUPPORT"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "estimated_cost": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "budget_line_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "linked_payment_request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "PENDING_FINANCE",
+              "RESOLVED",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          },
+          "resolved_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {},
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "ticket_no",
+          "department_id",
+          "requester_user_id",
+          "assigned_to_user_id",
+          "title",
+          "description",
+          "request_kind",
+          "priority",
+          "estimated_cost",
+          "currency_code",
+          "budget_line_id",
+          "linked_payment_request_id",
+          "status",
+          "resolved_at",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ItTicketRequestResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ItTicketRequest"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateItTicketRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "assigned_to_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "request_kind": {
+            "type": "string",
+            "enum": [
+              "PURCHASE",
+              "SUPPORT"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ],
+            "default": "MEDIUM"
+          },
+          "estimated_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          },
+          "budget_line_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "route_to_finance": {
+            "type": "boolean",
+            "default": false
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "title",
+          "request_kind"
+        ]
+      },
+      "UpdateItTicketRequest": {
+        "type": "object",
+        "properties": {
+          "assigned_to_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "estimated_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "budget_line_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "PENDING_FINANCE",
+              "RESOLVED",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "RouteItTicketToFinanceRequest": {
+        "type": "object",
+        "properties": {
+          "budget_line_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "department_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "estimated_cost": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "currency_code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 12
+          }
+        }
+      },
+      "PaginatedInAppNotifications": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InAppNotification"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "InAppNotification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "alert_threshold_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dedupe_key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "deep_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_read": {
+            "type": "boolean"
+          },
+          "telegram_sent": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "user_id",
+          "category",
+          "entity_type",
+          "entity_id",
+          "alert_threshold_days",
+          "dedupe_key",
+          "title",
+          "message",
+          "severity",
+          "deep_link",
+          "is_read",
+          "telegram_sent",
+          "created_at"
+        ]
+      },
+      "InAppNotificationResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/InAppNotification"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CheckRenewalsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "reference_date": {
+                "type": "string"
+              },
+              "checked_subscriptions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "checked_domains": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dispatched_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "skipped_duplicates": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "telegram_sent_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "alerts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/InAppNotification"
+                }
+              }
+            },
+            "required": [
+              "reference_date",
+              "checked_subscriptions",
+              "checked_domains",
+              "dispatched_count",
+              "skipped_duplicates",
+              "telegram_sent_count",
+              "alerts"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CheckRenewalsRequest": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestsKanbanResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "PENDING_APPROVAL",
+                        "APPROVED",
+                        "COMMITTED",
+                        "PAID",
+                        "REJECTED"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "page": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "totalBaseAmount": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentRequest"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "total",
+                    "page",
+                    "pageSize",
+                    "totalPages",
+                    "totalBaseAmount",
+                    "items"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "columns"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PaymentRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_no": {
+            "type": "string"
+          },
+          "department_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "budget_line_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "request_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "payee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "requester_user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "REJECTED",
+              "CANCELLED",
+              "COMMITTED",
+              "PAID"
+            ]
+          },
+          "subtotal_amount": {
+            "type": "string"
+          },
+          "tax_amount": {
+            "type": "string"
+          },
+          "total_amount": {
+            "type": "string"
+          },
+          "tax_invoice_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency_code": {
+            "type": "string"
+          },
+          "exchange_rate_to_base": {
+            "type": "string"
+          },
+          "base_currency_code": {
+            "type": "string"
+          },
+          "base_amount": {
+            "type": "string"
+          },
+          "over_budget_justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emergency_override_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "emergency_override_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emergency_override_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "needed_by_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approved_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rejected_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancel_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {},
+          "approval_steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStep"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "request_no",
+          "department_id",
+          "budget_line_id",
+          "request_type_id",
+          "payee_id",
+          "requester_user_id",
+          "title",
+          "description",
+          "status",
+          "subtotal_amount",
+          "tax_amount",
+          "total_amount",
+          "tax_invoice_no",
+          "tax_note",
+          "currency_code",
+          "exchange_rate_to_base",
+          "base_currency_code",
+          "base_amount",
+          "over_budget_justification",
+          "emergency_override_by_user_id",
+          "emergency_override_reason",
+          "emergency_override_at",
+          "needed_by_date",
+          "submitted_at",
+          "approved_at",
+          "rejected_at",
+          "cancelled_at",
+          "cancel_reason",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ApprovalStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "step_order": {
+            "type": "integer"
+          },
+          "required_role": {
+            "type": "string",
+            "enum": [
+              "DEVELOPER_ADMIN",
+              "COMPANY_OWNER",
+              "DEPARTMENT_LEAD",
+              "FINANCE_OFFICER",
+              "MEMBER"
+            ]
+          },
+          "approver_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED",
+              "SKIPPED"
+            ]
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "step_order",
+          "required_role",
+          "approver_user_id",
+          "status",
+          "decision_note",
+          "decided_at"
+        ]
+      },
+      "ProjectsKanbanResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "TODO",
+                        "IN_PROGRESS",
+                        "BLOCKED",
+                        "DONE"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "page": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/ProjectActivity"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "project_no": {
+                                "type": "string"
+                              },
+                              "project_name": {
+                                "type": "string"
+                              },
+                              "phase_name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "project_no",
+                              "project_name",
+                              "phase_name"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "total",
+                    "page",
+                    "pageSize",
+                    "totalPages",
+                    "items"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "columns"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ProjectActivity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phase_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "weight": {
+            "type": "string"
+          },
+          "percent_complete": {
+            "type": "string"
+          },
+          "baseline_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baseline_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "BLOCKED",
+              "DONE"
+            ]
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "assignee_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "custom_fields": {},
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "project_id",
+          "phase_id",
+          "name",
+          "description",
+          "weight",
+          "percent_complete",
+          "baseline_start",
+          "baseline_end",
+          "actual_start",
+          "actual_end",
+          "status",
+          "sort_order",
+          "assignee_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "PaginatedProjects": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_no": {
+            "type": "string"
+          },
+          "department_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "department_name": {
+            "type": "string"
+          },
+          "budget_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNING",
+              "ACTIVE",
+              "ON_HOLD",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "weighted_progress": {
+            "type": "string"
+          },
+          "custom_fields": {},
+          "created_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectPhase"
+            }
+          },
+          "risks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskItem"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "project_no",
+          "department_id",
+          "budget_id",
+          "name",
+          "description",
+          "status",
+          "start_date",
+          "target_end_date",
+          "actual_end_date",
+          "weighted_progress",
+          "created_by_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ProjectPhase": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "weight": {
+            "type": "string"
+          },
+          "weighted_progress": {
+            "type": "string"
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectActivity"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "project_id",
+          "name",
+          "sort_order",
+          "weight",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "RiskItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "likelihood": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "mitigation_plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "due_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "MITIGATING",
+              "CLOSED"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "project_id",
+          "title",
+          "description",
+          "likelihood",
+          "impact",
+          "mitigation_plan",
+          "owner_user_id",
+          "due_date",
+          "status",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ProjectResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Project"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateProjectRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "budget_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNING",
+              "ACTIVE",
+              "ON_HOLD",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "default": "PLANNING"
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "sort_order": {
+                  "type": "integer",
+                  "default": 0
+                },
+                "weight": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,4})?$",
+                  "default": "1.0000"
+                },
+                "activities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "description": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 1000
+                      },
+                      "weight": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d{1,4})?$",
+                        "default": "1.0000"
+                      },
+                      "percent_complete": {
+                        "type": "string",
+                        "pattern": "^\\d+(\\.\\d{1,2})?$",
+                        "default": "0.00"
+                      },
+                      "baseline_start": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "baseline_end": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "actual_start": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "actual_end": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "TODO",
+                          "IN_PROGRESS",
+                          "BLOCKED",
+                          "DONE"
+                        ],
+                        "default": "TODO"
+                      },
+                      "sort_order": {
+                        "type": "integer",
+                        "default": 0
+                      },
+                      "assignee_user_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "uuid"
+                      },
+                      "custom_fields": {
+                        "type": "object",
+                        "additionalProperties": {}
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "department_id",
+          "name"
+        ]
+      },
+      "UpdateProjectRequest": {
+        "type": "object",
+        "properties": {
+          "department_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "budget_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNING",
+              "ACTIVE",
+              "ON_HOLD",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "ProjectGanttResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "project": {
+                "$ref": "#/components/schemas/Project"
+              },
+              "weighted_progress": {
+                "type": "string"
+              },
+              "phases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "sort_order": {
+                      "type": "integer"
+                    },
+                    "weight": {
+                      "type": "string"
+                    },
+                    "weighted_progress": {
+                      "type": "string"
+                    },
+                    "baseline_start": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "baseline_end": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "actual_start": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "actual_end": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "activities": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "phase_id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "weight": {
+                            "type": "string"
+                          },
+                          "percent_complete": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "TODO",
+                              "IN_PROGRESS",
+                              "BLOCKED",
+                              "DONE"
+                            ]
+                          },
+                          "baseline_start": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "baseline_end": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "actual_start": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "actual_end": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "slippage_days": {
+                            "type": "integer"
+                          },
+                          "is_delayed": {
+                            "type": "boolean"
+                          },
+                          "assignee_user_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "phase_id",
+                          "name",
+                          "weight",
+                          "percent_complete",
+                          "status",
+                          "baseline_start",
+                          "baseline_end",
+                          "actual_start",
+                          "actual_end",
+                          "slippage_days",
+                          "is_delayed",
+                          "assignee_user_id"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "sort_order",
+                    "weight",
+                    "weighted_progress",
+                    "baseline_start",
+                    "baseline_end",
+                    "actual_start",
+                    "actual_end",
+                    "activities"
+                  ]
+                }
+              },
+              "summary": {
+                "type": "object",
+                "properties": {
+                  "total_phases": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "total_activities": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "completed_activities": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "delayed_activities": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "total_phases",
+                  "total_activities",
+                  "completed_activities",
+                  "delayed_activities"
+                ]
+              }
+            },
+            "required": [
+              "project",
+              "weighted_progress",
+              "phases",
+              "summary"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ProjectPhaseResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProjectPhase"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateProjectPhaseRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "weight": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          }
+        }
+      },
+      "ProjectActivityResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProjectActivity"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateActivityForProjectRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "weight": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "1.0000"
+          },
+          "percent_complete": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$",
+            "default": "0.00"
+          },
+          "baseline_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baseline_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "BLOCKED",
+              "DONE"
+            ],
+            "default": "TODO"
+          },
+          "sort_order": {
+            "type": "integer",
+            "default": 0
+          },
+          "assignee_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "phase_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "phase_id"
+        ]
+      },
+      "UpdateProjectActivityRequest": {
+        "type": "object",
+        "properties": {
+          "phase_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "weight": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "percent_complete": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          },
+          "baseline_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baseline_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "TODO",
+              "IN_PROGRESS",
+              "BLOCKED",
+              "DONE"
+            ]
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "assignee_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "custom_fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "PaginatedRiskItems": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskItem"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "RiskItemResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RiskItem"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateRiskItemRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "likelihood": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ],
+            "default": "MEDIUM"
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ],
+            "default": "MEDIUM"
+          },
+          "mitigation_plan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "owner_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "due_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "MITIGATING",
+              "CLOSED"
+            ],
+            "default": "OPEN"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateRiskItemRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "likelihood": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "mitigation_plan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "owner_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "due_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "MITIGATING",
+              "CLOSED"
+            ]
+          }
+        }
+      },
+      "PaginatedCustomFieldDefinitions": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldDefinition"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CustomFieldDefinition": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "field_key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "field_type": {
+            "type": "string"
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "options_json": {},
+          "validation_rules_json": {},
+          "sort_order": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "entity_type",
+          "field_key",
+          "label",
+          "field_type",
+          "is_required",
+          "sort_order",
+          "version",
+          "status",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "CustomFieldDefinitionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CustomFieldDefinition"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateCustomFieldDefinitionRequest": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "field_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "field_type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "TEXTAREA",
+              "NUMBER",
+              "DECIMAL",
+              "BOOLEAN",
+              "DATE",
+              "SELECT",
+              "MULTI_SELECT",
+              "EMAIL",
+              "URL"
+            ]
+          },
+          "is_required": {
+            "type": "boolean",
+            "default": false
+          },
+          "options_json": {},
+          "validation_rules_json": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "sort_order": {
+            "type": "integer",
+            "default": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ],
+            "default": "DRAFT"
+          }
+        },
+        "required": [
+          "entity_type",
+          "field_key",
+          "label",
+          "field_type"
+        ]
+      },
+      "CustomFieldListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldDefinition"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ReorderCustomFieldsRequest": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "ordered_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "entity_type",
+          "ordered_ids"
+        ]
+      },
+      "UpdateCustomFieldDefinitionRequest": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "field_type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "TEXTAREA",
+              "NUMBER",
+              "DECIMAL",
+              "BOOLEAN",
+              "DATE",
+              "SELECT",
+              "MULTI_SELECT",
+              "EMAIL",
+              "URL"
+            ]
+          },
+          "is_required": {
+            "type": "boolean"
+          },
+          "options_json": {},
+          "validation_rules_json": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ]
+          }
+        }
+      },
+      "DeleteResultResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "deleted": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "deleted",
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PaginatedApprovalRules": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRule"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ApprovalRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "request_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "min_amount_base": {
+            "type": "string"
+          },
+          "max_amount_base": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "steps_json": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step_order": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "required_role": {
+                  "type": "string",
+                  "enum": [
+                    "DEVELOPER_ADMIN",
+                    "COMPANY_OWNER",
+                    "DEPARTMENT_LEAD",
+                    "FINANCE_OFFICER",
+                    "MEMBER"
+                  ]
+                }
+              },
+              "required": [
+                "step_order",
+                "required_role"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "name",
+          "department_id",
+          "request_type_id",
+          "min_amount_base",
+          "max_amount_base",
+          "steps_json",
+          "priority",
+          "is_active",
+          "version",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ApprovalRuleResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ApprovalRule"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateApprovalRuleRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "request_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "min_amount_base": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$",
+            "default": "0.0000"
+          },
+          "max_amount_base": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "steps_json": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step_order": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "required_role": {
+                  "type": "string",
+                  "enum": [
+                    "DEVELOPER_ADMIN",
+                    "COMPANY_OWNER",
+                    "DEPARTMENT_LEAD",
+                    "FINANCE_OFFICER",
+                    "MEMBER"
+                  ]
+                }
+              },
+              "required": [
+                "step_order",
+                "required_role"
+              ]
+            },
+            "minItems": 1
+          },
+          "priority": {
+            "type": "integer",
+            "default": 0
+          },
+          "is_active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "steps_json"
+        ]
+      },
+      "UpdateApprovalRuleRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "department_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "request_type_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "min_amount_base": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "max_amount_base": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "steps_json": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step_order": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "required_role": {
+                  "type": "string",
+                  "enum": [
+                    "DEVELOPER_ADMIN",
+                    "COMPANY_OWNER",
+                    "DEPARTMENT_LEAD",
+                    "FINANCE_OFFICER",
+                    "MEMBER"
+                  ]
+                }
+              },
+              "required": [
+                "step_order",
+                "required_role"
+              ]
+            },
+            "minItems": 1
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PaginatedNumberingSequences": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NumberingSequence"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "NumberingSequence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "include_year": {
+            "type": "boolean"
+          },
+          "current_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "padding": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "preview": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "entity_type",
+          "prefix",
+          "include_year",
+          "current_seq",
+          "padding",
+          "preview",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "NumberingSequenceResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/NumberingSequence"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpsertNumberingSequenceRequest": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "prefix": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "include_year": {
+            "type": "boolean",
+            "default": true
+          },
+          "current_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "padding": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 4
+          }
+        },
+        "required": [
+          "entity_type",
+          "prefix"
+        ]
+      },
+      "UpdateBrandingRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "legal_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "logo_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "accent_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "fiscal_year_start_month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
+        }
+      },
+      "PresignDocumentResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "attachment": {
+                "$ref": "#/components/schemas/DocumentAttachment"
+              },
+              "uploadUrl": {
+                "type": "string"
+              },
+              "downloadUrl": {
+                "type": "string"
+              },
+              "expiresInSeconds": {
+                "type": "integer"
+              },
+              "storageProvider": {
+                "type": "string",
+                "enum": [
+                  "R2",
+                  "LOCAL_TEST"
+                ]
+              }
+            },
+            "required": [
+              "attachment",
+              "uploadUrl",
+              "downloadUrl",
+              "expiresInSeconds",
+              "storageProvider"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DocumentAttachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "doc_type": {
+            "type": "string"
+          },
+          "file_name": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "storage_key": {
+            "type": "string"
+          },
+          "storage_provider": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_UPLOAD",
+              "UPLOADED",
+              "DELETED"
+            ]
+          },
+          "uploaded_by_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "entity_type",
+          "entity_id",
+          "doc_type",
+          "file_name",
+          "mime_type",
+          "size_bytes",
+          "storage_key",
+          "storage_provider",
+          "status",
+          "uploaded_by_user_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "BrandingPresignRequest": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mime_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "file_name",
+          "mime_type"
+        ]
+      },
+      "RolePolicyListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RolePolicy"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "RolePolicy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "DEVELOPER_ADMIN",
+              "COMPANY_OWNER",
+              "DEPARTMENT_LEAD",
+              "FINANCE_OFFICER",
+              "MEMBER"
+            ]
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "default_approval_limit_base": {
+            "type": "string"
+          },
+          "max_approval_limit_base": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "can_approve_over_budget": {
+            "type": "boolean"
+          },
+          "can_manage_studio": {
+            "type": "boolean"
+          },
+          "permissions_json": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "member_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company_id",
+          "role",
+          "display_name",
+          "default_approval_limit_base",
+          "max_approval_limit_base",
+          "can_approve_over_budget",
+          "can_manage_studio",
+          "permissions_json",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "RolePolicyResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RolePolicy"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateRolePolicyRequest": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "default_approval_limit_base": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "max_approval_limit_base": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "can_approve_over_budget": {
+            "type": "boolean"
+          },
+          "can_manage_studio": {
+            "type": "boolean"
+          },
+          "permissions_json": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        }
+      },
+      "ProvisionCompanyResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "company": {
+                "$ref": "#/components/schemas/Company"
+              },
+              "departments": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Department"
+                }
+              },
+              "currencies": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Currency"
+                }
+              },
+              "numbering_sequences": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NumberingSequence"
+                }
+              },
+              "role_policies": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RolePolicy"
+                }
+              },
+              "owner_membership": {
+                "$ref": "#/components/schemas/MembershipSummary"
+              }
+            },
+            "required": [
+              "company",
+              "departments",
+              "currencies",
+              "numbering_sequences",
+              "role_policies",
+              "owner_membership"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ProvisionCompanyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "legal_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "accent_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "default": "#1E293B"
+          },
+          "fiscal_year_start_month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "default": 1
+          },
+          "khr_rate_to_base": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "default": "4065.000000"
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "code",
+                "name"
+              ]
+            }
+          },
+          "owner_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "owner_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "owner_password": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "name",
+          "legal_name"
+        ]
+      },
       "PaginatedExchangeRateHistory": {
         "type": "object",
         "properties": {
@@ -2259,272 +6275,6 @@
           "meta"
         ]
       },
-      "PaymentRequest": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "company_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "request_no": {
-            "type": "string"
-          },
-          "department_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "budget_line_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "request_type_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "payee_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "requester_user_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "DRAFT",
-              "PENDING_APPROVAL",
-              "APPROVED",
-              "REJECTED",
-              "CANCELLED",
-              "COMMITTED",
-              "PAID"
-            ]
-          },
-          "subtotal_amount": {
-            "type": "string"
-          },
-          "tax_amount": {
-            "type": "string"
-          },
-          "total_amount": {
-            "type": "string"
-          },
-          "tax_invoice_no": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tax_note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "currency_code": {
-            "type": "string"
-          },
-          "exchange_rate_to_base": {
-            "type": "string"
-          },
-          "base_currency_code": {
-            "type": "string"
-          },
-          "base_amount": {
-            "type": "string"
-          },
-          "over_budget_justification": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "emergency_override_by_user_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "emergency_override_reason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "emergency_override_at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "needed_by_date": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "submitted_at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "approved_at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "rejected_at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "cancelled_at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "cancel_reason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "custom_fields": {},
-          "approval_steps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApprovalStep"
-            }
-          },
-          "created_at": {
-            "type": "string"
-          },
-          "updated_at": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "company_id",
-          "request_no",
-          "department_id",
-          "budget_line_id",
-          "request_type_id",
-          "payee_id",
-          "requester_user_id",
-          "title",
-          "description",
-          "status",
-          "subtotal_amount",
-          "tax_amount",
-          "total_amount",
-          "tax_invoice_no",
-          "tax_note",
-          "currency_code",
-          "exchange_rate_to_base",
-          "base_currency_code",
-          "base_amount",
-          "over_budget_justification",
-          "emergency_override_by_user_id",
-          "emergency_override_reason",
-          "emergency_override_at",
-          "needed_by_date",
-          "submitted_at",
-          "approved_at",
-          "rejected_at",
-          "cancelled_at",
-          "cancel_reason",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "ApprovalStep": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "step_order": {
-            "type": "integer"
-          },
-          "required_role": {
-            "type": "string",
-            "enum": [
-              "DEVELOPER_ADMIN",
-              "COMPANY_OWNER",
-              "DEPARTMENT_LEAD",
-              "FINANCE_OFFICER",
-              "MEMBER"
-            ]
-          },
-          "approver_user_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PENDING",
-              "APPROVED",
-              "REJECTED",
-              "SKIPPED"
-            ]
-          },
-          "decision_note": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "decided_at": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "step_order",
-          "required_role",
-          "approver_user_id",
-          "status",
-          "decision_note",
-          "decided_at"
-        ]
-      },
       "PaymentRequestResponse": {
         "type": "object",
         "properties": {
@@ -3509,119 +7259,6 @@
         "required": [
           "data",
           "meta"
-        ]
-      },
-      "DocumentAttachment": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "company_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "entity_type": {
-            "type": "string"
-          },
-          "entity_id": {
-            "type": "string"
-          },
-          "doc_type": {
-            "type": "string"
-          },
-          "file_name": {
-            "type": "string"
-          },
-          "mime_type": {
-            "type": "string"
-          },
-          "size_bytes": {
-            "type": "integer"
-          },
-          "storage_key": {
-            "type": "string"
-          },
-          "storage_provider": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "PENDING_UPLOAD",
-              "UPLOADED",
-              "DELETED"
-            ]
-          },
-          "uploaded_by_user_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "created_at": {
-            "type": "string"
-          },
-          "updated_at": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "company_id",
-          "entity_type",
-          "entity_id",
-          "doc_type",
-          "file_name",
-          "mime_type",
-          "size_bytes",
-          "storage_key",
-          "storage_provider",
-          "status",
-          "uploaded_by_user_id",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "PresignDocumentResponse": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "object",
-            "properties": {
-              "attachment": {
-                "$ref": "#/components/schemas/DocumentAttachment"
-              },
-              "uploadUrl": {
-                "type": "string"
-              },
-              "downloadUrl": {
-                "type": "string"
-              },
-              "expiresInSeconds": {
-                "type": "integer"
-              },
-              "storageProvider": {
-                "type": "string",
-                "enum": [
-                  "R2",
-                  "LOCAL_TEST"
-                ]
-              }
-            },
-            "required": [
-              "attachment",
-              "uploadUrl",
-              "downloadUrl",
-              "expiresInSeconds",
-              "storageProvider"
-            ]
-          }
-        },
-        "required": [
-          "data"
         ]
       },
       "PresignDocumentRequest": {
@@ -5454,6 +9091,18 @@
                     "type": "integer",
                     "minimum": 0
                   },
+                  "saas_renewals": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "domain_expiries": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ssl_expiries": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
                   "total": {
                     "type": "integer",
                     "minimum": 0
@@ -5463,6 +9112,9 @@
                   "installments",
                   "leaves",
                   "holidays",
+                  "saas_renewals",
+                  "domain_expiries",
+                  "ssl_expiries",
                   "total"
                 ]
               }
@@ -5490,7 +9142,10 @@
             "enum": [
               "INSTALLMENT_DUE",
               "EMPLOYEE_LEAVE",
-              "HOLIDAY"
+              "HOLIDAY",
+              "SAAS_RENEWAL",
+              "DOMAIN_EXPIRY",
+              "SSL_EXPIRY"
             ]
           },
           "title": {
@@ -6612,6 +10267,2819 @@
           },
           "401": {
             "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/subscriptions": {
+      "get": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "List SaaS subscriptions with server pagination and filtering",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated SaaS subscriptions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedSaasSubscriptions"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Create a SaaS subscription",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSaasSubscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created SaaS subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaasSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/subscriptions/{id}": {
+      "patch": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Update a SaaS subscription",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSaasSubscriptionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated SaaS subscription",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaasSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/domains": {
+      "get": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "List domain & SSL assets with server pagination",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated domain & SSL assets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedDomainSslAssets"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Create a domain & SSL asset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDomainSslAssetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created domain & SSL asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSslAssetResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/domains/{id}": {
+      "patch": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Update a domain & SSL asset",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDomainSslAssetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated domain & SSL asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainSslAssetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/hardware": {
+      "get": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "List IT hardware assets with assigned Employee and PO commitment links",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated hardware assets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedHardwareAssets"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Create a hardware asset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateHardwareAssetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created hardware asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareAssetResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/hardware/{id}": {
+      "patch": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Update hardware asset (assignment, status, warranty, PO link)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateHardwareAssetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated hardware asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareAssetResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/tickets": {
+      "get": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "List IT purchase and support tickets",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PURCHASE",
+                "SUPPORT"
+              ]
+            },
+            "required": false,
+            "name": "request_kind",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated IT tickets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedItTicketRequests"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Create IT purchase or support ticket (optionally routing purchase to Finance)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItTicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created IT ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItTicketRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/tickets/{id}": {
+      "patch": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Update IT ticket",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItTicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated IT ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItTicketRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/tickets/{id}/route-to-finance": {
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Route a PURCHASE IT ticket into a Finance PaymentRequest",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteItTicketToFinanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "IT ticket linked to Finance PaymentRequest",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItTicketRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/alerts": {
+      "get": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "List in-app IT renewal expiry notifications",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated in-app notifications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedInAppNotifications"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/alerts/{id}/read": {
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Mark an in-app IT alert as read",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated notification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InAppNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/it/alerts/check-renewals": {
+      "post": {
+        "tags": [
+          "IT"
+        ],
+        "summary": "Run 30/14/7/1-day SaaS & Domain/SSL renewal alert check without duplicate spam",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckRenewalsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Renewal alert check result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckRenewalsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/requests/kanban": {
+      "get": {
+        "tags": [
+          "Requests"
+        ],
+        "summary": "Get server-paginated Kanban columns for PaymentRequests",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "project_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "column",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kanban columns for payment requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestsKanbanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/kanban": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get server-paginated Kanban columns for Project WBS activities",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "project_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "column",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Kanban columns for project activities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectsKanbanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "List projects with weighted progress and server pagination",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProjects"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Create a project with optional initial WBS phases and activities",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get project detail with phases, activities, risks, and weighted progress",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Update project metadata",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/gantt": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get Gantt timeline payload with baseline vs actual dates, slippage, and weighted progress",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gantt timeline payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectGanttResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/phases": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Add a WBS phase to a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "sort_order": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "weight": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,4})?$",
+                    "default": "1.0000"
+                  },
+                  "activities": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 1000
+                        },
+                        "weight": {
+                          "type": "string",
+                          "pattern": "^\\d+(\\.\\d{1,4})?$",
+                          "default": "1.0000"
+                        },
+                        "percent_complete": {
+                          "type": "string",
+                          "pattern": "^\\d+(\\.\\d{1,2})?$",
+                          "default": "0.00"
+                        },
+                        "baseline_start": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "baseline_end": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "actual_start": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "actual_end": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "TODO",
+                            "IN_PROGRESS",
+                            "BLOCKED",
+                            "DONE"
+                          ],
+                          "default": "TODO"
+                        },
+                        "sort_order": {
+                          "type": "integer",
+                          "default": 0
+                        },
+                        "assignee_user_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        },
+                        "custom_fields": {
+                          "type": "object",
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "name"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created phase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPhaseResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/phases/{phaseId}": {
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Update a WBS phase and recalculate project weighted progress",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "phaseId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectPhaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated phase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectPhaseResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/activities": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Add a WBS activity to a project phase and recalculate weighted progress",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateActivityForProjectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/activities/{activityId}": {
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Update a WBS activity (status, percent_complete, dates) and recalculate weighted progress",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "activityId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectActivityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated activity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/risks": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "List project risk register items",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated risk items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedRiskItems"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Create a risk item on a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRiskItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created risk item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/risks/{riskId}": {
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Update a risk item on a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "riskId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiskItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated risk item",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskItemResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/custom-fields": {
+      "get": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "List custom field definitions with draft/publish status",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "entity_type",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated custom field definitions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCustomFieldDefinitions"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Create a custom field definition (DRAFT or PUBLISHED)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCustomFieldDefinitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created custom field definition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldDefinitionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/custom-fields/reorder": {
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Reorder custom field definitions for an entity type",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderCustomFieldsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reordered custom field definitions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/custom-fields/{id}": {
+      "patch": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Update a custom field definition",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCustomFieldDefinitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated custom field definition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldDefinitionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Delete a custom field definition",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/custom-fields/{id}/publish": {
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Publish a custom field definition so runtime Zod enforcement activates on writes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published custom field definition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldDefinitionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/custom-fields/{id}/unpublish": {
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Revert a custom field definition back to DRAFT",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unpublished custom field definition",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomFieldDefinitionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/approval-rules": {
+      "get": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "List approval rules",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated approval rules",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedApprovalRules"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Create an approval rule (dept/request type/amount -> ordered approval steps)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApprovalRuleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created approval rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/approval-rules/{id}": {
+      "patch": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Update an approval rule",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateApprovalRuleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated approval rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Delete an approval rule",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/numbering-sequences": {
+      "get": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "List document numbering sequences",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "tab",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "dept",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16
+            },
+            "required": false,
+            "name": "currency",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "default": "created_at"
+            },
+            "required": false,
+            "name": "sortBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            },
+            "required": false,
+            "name": "sortDir",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated numbering sequences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedNumberingSequences"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Configure or update a numbering sequence prefix and padding",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertNumberingSequenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved numbering sequence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberingSequenceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/branding": {
+      "get": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Get current company branding settings",
+        "responses": {
+          "200": {
+            "description": "Company branding profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Update company branding (name, legal_name, accent_color, logo_url)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated company branding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/branding/logo-presign": {
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Generate R2 presigned upload/download URLs for company logo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandingPresignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Presigned logo upload URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignDocumentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "List role policies and default approval limits",
+        "responses": {
+          "200": {
+            "description": "Role policies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolePolicyListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/roles/{role}": {
+      "patch": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "Update role policy and approval limit",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DEVELOPER_ADMIN",
+                "COMPANY_OWNER",
+                "DEPARTMENT_LEAD",
+                "FINANCE_OFFICER",
+                "MEMBER"
+              ]
+            },
+            "required": true,
+            "name": "role",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRolePolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated role policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolePolicyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/companies": {
+      "post": {
+        "tags": [
+          "AdminStudio"
+        ],
+        "summary": "1-click isolated Company 2 provisioning template (zero Group layer, USD/KHR, clean slate)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionCompanyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Provisioned isolated company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvisionCompanyResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {

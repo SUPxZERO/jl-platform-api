@@ -31,6 +31,18 @@ const TENANT_MODELS_BY_COMPANY_ID = new Set<string>([
   'CashAdvance',
   'LeaveRequest',
   'Holiday',
+  'SaasSubscription',
+  'DomainSslAsset',
+  'HardwareAsset',
+  'ItTicketRequest',
+  'InAppNotification',
+  'Project',
+  'ProjectPhase',
+  'ProjectActivity',
+  'RiskItem',
+  'ApprovalRule',
+  'NumberingSequence',
+  'RolePolicy',
 ]);
 
 const READ_OPERATIONS = new Set<string>([

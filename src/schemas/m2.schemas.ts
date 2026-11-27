@@ -466,6 +466,9 @@ export const ScheduleEventTypeSchema = z.enum([
   'INSTALLMENT_DUE',
   'EMPLOYEE_LEAVE',
   'HOLIDAY',
+  'SAAS_RENEWAL',
+  'DOMAIN_EXPIRY',
+  'SSL_EXPIRY',
 ]);
 
 export const ScheduleEventSchema = z
@@ -493,6 +496,9 @@ export const ScheduleEventsResponseSchema = z
         installments: z.number().int().nonnegative(),
         leaves: z.number().int().nonnegative(),
         holidays: z.number().int().nonnegative(),
+        saas_renewals: z.number().int().nonnegative(),
+        domain_expiries: z.number().int().nonnegative(),
+        ssl_expiries: z.number().int().nonnegative(),
         total: z.number().int().nonnegative(),
       }),
     }),

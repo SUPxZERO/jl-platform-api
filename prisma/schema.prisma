@@ -156,6 +156,90 @@ enum LeaveRequestStatus {
   CANCELLED
 }
 
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+  CUSTOM
+}
+
+enum SaasSubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+}
+
+enum DomainSslStatus {
+  ACTIVE
+  EXPIRING_SOON
+  EXPIRED
+  TRANSFERRED
+  CANCELLED
+}
+
+enum HardwareAssetStatus {
+  IN_STOCK
+  ASSIGNED
+  MAINTENANCE
+  RETIRED
+  LOST
+}
+
+enum ItRequestKind {
+  PURCHASE
+  SUPPORT
+}
+
+enum ItTicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ItTicketStatus {
+  OPEN
+  IN_PROGRESS
+  PENDING_FINANCE
+  RESOLVED
+  CLOSED
+  CANCELLED
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectActivityStatus {
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  DONE
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskStatus {
+  OPEN
+  MITIGATING
+  CLOSED
+}
+
+enum CustomFieldStatus {
+  DRAFT
+  PUBLISHED
+}
+
 model Company {
   id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                     String
@@ -192,6 +276,18 @@ model Company {
   cash_advances            CashAdvance[]
   leave_requests           LeaveRequest[]
   holidays                 Holiday[]
+  saas_subscriptions       SaasSubscription[]
+  domain_ssl_assets        DomainSslAsset[]
+  hardware_assets          HardwareAsset[]
+  it_ticket_requests       ItTicketRequest[]
+  in_app_notifications     InAppNotification[]
+  projects                 Project[]
+  project_phases           ProjectPhase[]
+  project_activities       ProjectActivity[]
+  risk_items               RiskItem[]
+  approval_rules           ApprovalRule[]
+  numbering_sequences      NumberingSequence[]
+  role_policies            RolePolicy[]
 
   @@map("companies")
 }
@@ -219,8 +315,14 @@ model Department {
   employees        Employee[]
   payroll_batches  PayrollBatch[]
   expense_claims   ExpenseClaim[]
-  cash_advances    CashAdvance[]
-  leave_requests   LeaveRequest[]
+  cash_advances      CashAdvance[]
+  leave_requests     LeaveRequest[]
+  saas_subscriptions SaasSubscription[]
+  domain_ssl_assets  DomainSslAsset[]
+  hardware_assets    HardwareAsset[]
+  it_ticket_requests ItTicketRequest[]
+  projects           Project[]
+  approval_rules     ApprovalRule[]
 
   @@unique([company_id, code])
   @@index([company_id, status])
@@ -262,6 +364,15 @@ model User {
   cash_advances_approved  CashAdvance[]         @relation("CashAdvanceApprover")
   leave_requests_created  LeaveRequest[]        @relation("LeaveRequestCreator")
   leave_requests_reviewed LeaveRequest[]        @relation("LeaveRequestReviewer")
+  saas_created            SaasSubscription[]    @relation("SaasCreator")
+  domains_created         DomainSslAsset[]      @relation("DomainCreator")
+  hardware_created        HardwareAsset[]       @relation("HardwareCreator")
+  it_tickets_requested    ItTicketRequest[]     @relation("ItTicketRequester")
+  it_tickets_assigned     ItTicketRequest[]     @relation("ItTicketAssignee")
+  in_app_notifications    InAppNotification[]   @relation("NotificationRecipient")
+  projects_created        Project[]             @relation("ProjectCreator")
+  activities_assigned     ProjectActivity[]     @relation("ActivityAssignee")
+  risks_owned             RiskItem[]            @relation("RiskOwner")
 
   @@map("users")
 }
@@ -350,22 +461,26 @@ model ExchangeRateHistory {
 }
 
 model CustomFieldDefinition {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  company_id   String   @db.Uuid
-  entity_type  String
-  field_key    String
-  label        String
-  field_type   String
-  is_required  Boolean  @default(false)
-  options_json Json?
-  sort_order   Int      @default(0)
-  created_at   DateTime @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime @updatedAt @db.Timestamptz(6)
+  id                    String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String            @db.Uuid
+  entity_type           String
+  field_key             String
+  label                 String
+  field_type            String
+  is_required           Boolean           @default(false)
+  options_json          Json?
+  validation_rules_json Json?             @db.JsonB
+  sort_order            Int               @default(0)
+  version               Int               @default(1)
+  status                CustomFieldStatus @default(DRAFT)
+  created_at            DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime          @updatedAt @db.Timestamptz(6)
 
-  company      Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  company               Company           @relation(fields: [company_id], references: [id], onDelete: Cascade)
 
   @@unique([company_id, entity_type, field_key])
   @@index([company_id, entity_type])
+  @@index([company_id, entity_type, status])
   @@map("custom_field_definitions")
 }
 
@@ -416,6 +531,7 @@ model Budget {
   created_by            User?               @relation("BudgetCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
   approved_by           User?               @relation("BudgetApprover", fields: [approved_by_user_id], references: [id], onDelete: SetNull)
   lines                 BudgetLine[]
+  projects              Project[]
 
   @@unique([company_id, code])
   @@index([company_id, fiscal_year, status])
@@ -450,6 +566,7 @@ model BudgetLine {
   payments              Payment[]
   transfers_out         BudgetTransfer[]     @relation("TransferFromLine")
   transfers_in          BudgetTransfer[]     @relation("TransferToLine")
+  it_ticket_requests    ItTicketRequest[]
 
   @@unique([budget_id, category_code])
   @@index([company_id, budget_id])
@@ -527,6 +644,7 @@ model RequestType {
   company             Company          @relation(fields: [company_id], references: [id], onDelete: Cascade)
   department          Department?      @relation(fields: [department_id], references: [id], onDelete: SetNull)
   payment_requests    PaymentRequest[]
+  approval_rules      ApprovalRule[]
 
   @@unique([company_id, code])
   @@index([company_id, is_active])
@@ -608,6 +726,7 @@ model PaymentRequest {
   payments                     Payment[]
   payroll_batches              PayrollBatch[]
   expense_claims               ExpenseClaim[]
+  it_ticket_requests           ItTicketRequest[]
 
   @@unique([company_id, request_no])
   @@index([company_id, status])
@@ -679,6 +798,7 @@ model Commitment {
   created_by            User?            @relation("CommitmentCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
   installments          Installment[]
   payments              Payment[]
+  hardware_assets       HardwareAsset[]
 
   @@unique([company_id, commitment_no])
   @@index([company_id, status])
@@ -820,6 +940,7 @@ model Employee {
   expense_claims  ExpenseClaim[]
   cash_advances   CashAdvance[]
   leave_requests  LeaveRequest[]
+  hardware_assets HardwareAsset[]
 
   @@unique([company_id, employee_code])
   @@index([company_id, status])
@@ -1025,4 +1146,319 @@ model Holiday {
   @@unique([company_id, date, country_code, name])
   @@index([company_id, date])
   @@map("holidays")
+}
+
+
+model SaasSubscription {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String                 @db.Uuid
+  department_id         String?                @db.Uuid
+  name                  String
+  vendor                String
+  billing_cycle         BillingCycle           @default(MONTHLY)
+  seat_count            Int                    @default(1)
+  cost                  Decimal                @db.Decimal(19, 4)
+  currency_code         String                 @default("USD")
+  exchange_rate_to_base Decimal                @default(1) @db.Decimal(19, 6)
+  base_currency_code    String                 @default("USD")
+  base_cost             Decimal                @db.Decimal(19, 4)
+  renewal_date          DateTime               @db.Timestamptz(6)
+  auto_renew            Boolean                @default(true)
+  status                SaasSubscriptionStatus @default(ACTIVE)
+  notes                 String?
+  custom_fields         Json                   @default("{}") @db.JsonB
+  created_by_user_id    String?                @db.Uuid
+  created_at            DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime               @updatedAt @db.Timestamptz(6)
+
+  company               Company                @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department            Department?            @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  created_by            User?                  @relation("SaasCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, status, renewal_date])
+  @@index([company_id, department_id])
+  @@map("saas_subscriptions")
+}
+
+model DomainSslAsset {
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id            String          @db.Uuid
+  department_id         String?         @db.Uuid
+  domain_name           String
+  registrar             String
+  ssl_expiry_date       DateTime?       @db.Timestamptz(6)
+  domain_expiry_date    DateTime        @db.Timestamptz(6)
+  auto_renew            Boolean         @default(true)
+  cost                  Decimal         @default(0) @db.Decimal(19, 4)
+  currency_code         String          @default("USD")
+  exchange_rate_to_base Decimal         @default(1) @db.Decimal(19, 6)
+  base_currency_code    String          @default("USD")
+  base_cost             Decimal         @default(0) @db.Decimal(19, 4)
+  status                DomainSslStatus @default(ACTIVE)
+  notes                 String?
+  custom_fields         Json            @default("{}") @db.JsonB
+  created_by_user_id    String?         @db.Uuid
+  created_at            DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime        @updatedAt @db.Timestamptz(6)
+
+  company               Company         @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department            Department?     @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  created_by            User?           @relation("DomainCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, domain_name])
+  @@index([company_id, status, domain_expiry_date])
+  @@index([company_id, ssl_expiry_date])
+  @@map("domain_ssl_assets")
+}
+
+model HardwareAsset {
+  id                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id             String              @db.Uuid
+  department_id          String?             @db.Uuid
+  asset_tag              String
+  category               String
+  model_name             String
+  serial_number          String?
+  warranty_expiry        DateTime?           @db.Timestamptz(6)
+  purchase_cost          Decimal?            @db.Decimal(19, 4)
+  currency_code          String              @default("USD")
+  purchase_commitment_id String?             @db.Uuid
+  assigned_employee_id   String?             @db.Uuid
+  status                 HardwareAssetStatus @default(IN_STOCK)
+  notes                  String?
+  custom_fields          Json                @default("{}") @db.JsonB
+  created_by_user_id     String?             @db.Uuid
+  created_at             DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime            @updatedAt @db.Timestamptz(6)
+
+  company                Company             @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department             Department?         @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  purchase_commitment    Commitment?         @relation(fields: [purchase_commitment_id], references: [id], onDelete: SetNull)
+  assigned_employee      Employee?           @relation(fields: [assigned_employee_id], references: [id], onDelete: SetNull)
+  created_by             User?               @relation("HardwareCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, asset_tag])
+  @@index([company_id, status])
+  @@index([company_id, assigned_employee_id])
+  @@map("hardware_assets")
+}
+
+model ItTicketRequest {
+  id                        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                String           @db.Uuid
+  ticket_no                 String
+  department_id             String?          @db.Uuid
+  requester_user_id         String           @db.Uuid
+  assigned_to_user_id       String?          @db.Uuid
+  title                     String
+  description               String?
+  request_kind              ItRequestKind
+  priority                  ItTicketPriority @default(MEDIUM)
+  estimated_cost            Decimal?         @db.Decimal(19, 4)
+  currency_code             String           @default("USD")
+  budget_line_id            String?          @db.Uuid
+  linked_payment_request_id String?          @db.Uuid
+  status                    ItTicketStatus   @default(OPEN)
+  resolved_at               DateTime?        @db.Timestamptz(6)
+  custom_fields             Json             @default("{}") @db.JsonB
+  created_at                DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime         @updatedAt @db.Timestamptz(6)
+
+  company                   Company          @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department                Department?      @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  requester                 User             @relation("ItTicketRequester", fields: [requester_user_id], references: [id], onDelete: Restrict)
+  assigned_to               User?            @relation("ItTicketAssignee", fields: [assigned_to_user_id], references: [id], onDelete: SetNull)
+  budget_line               BudgetLine?      @relation(fields: [budget_line_id], references: [id], onDelete: SetNull)
+  linked_payment_request    PaymentRequest?  @relation(fields: [linked_payment_request_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, ticket_no])
+  @@index([company_id, status, request_kind])
+  @@map("it_ticket_requests")
+}
+
+model InAppNotification {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id           String   @db.Uuid
+  user_id              String?  @db.Uuid
+  category             String
+  entity_type          String
+  entity_id            String
+  alert_threshold_days Int?
+  dedupe_key           String
+  title                String
+  message              String
+  severity             String   @default("INFO")
+  deep_link            String?
+  is_read              Boolean  @default(false)
+  telegram_sent        Boolean  @default(false)
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+
+  company              Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user                 User?    @relation("NotificationRecipient", fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@unique([company_id, dedupe_key])
+  @@index([company_id, is_read, created_at(sort: Desc)])
+  @@map("in_app_notifications")
+}
+
+model Project {
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id         String          @db.Uuid
+  project_no         String
+  department_id      String          @db.Uuid
+  budget_id          String?         @db.Uuid
+  name               String
+  description        String?
+  status             ProjectStatus   @default(PLANNING)
+  start_date         DateTime?       @db.Timestamptz(6)
+  target_end_date    DateTime?       @db.Timestamptz(6)
+  actual_end_date    DateTime?       @db.Timestamptz(6)
+  weighted_progress  Decimal         @default(0) @db.Decimal(5, 2)
+  custom_fields      Json            @default("{}") @db.JsonB
+  created_by_user_id String?         @db.Uuid
+  created_at         DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime        @updatedAt @db.Timestamptz(6)
+
+  company            Company         @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department         Department      @relation(fields: [department_id], references: [id], onDelete: Restrict)
+  budget             Budget?         @relation(fields: [budget_id], references: [id], onDelete: SetNull)
+  created_by         User?           @relation("ProjectCreator", fields: [created_by_user_id], references: [id], onDelete: SetNull)
+  phases             ProjectPhase[]
+  activities         ProjectActivity[]
+  risks              RiskItem[]
+
+  @@unique([company_id, project_no])
+  @@index([company_id, status])
+  @@index([company_id, department_id])
+  @@map("projects")
+}
+
+model ProjectPhase {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id String            @db.Uuid
+  project_id String            @db.Uuid
+  name       String
+  sort_order Int               @default(0)
+  weight     Decimal           @default(1) @db.Decimal(7, 4)
+  created_at DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at DateTime          @updatedAt @db.Timestamptz(6)
+
+  company    Company           @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  project    Project           @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  activities ProjectActivity[]
+
+  @@index([company_id, project_id, sort_order])
+  @@map("project_phases")
+}
+
+model ProjectActivity {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id       String                @db.Uuid
+  project_id       String                @db.Uuid
+  phase_id         String                @db.Uuid
+  name             String
+  description      String?
+  weight           Decimal               @default(1) @db.Decimal(7, 4)
+  percent_complete Decimal               @default(0) @db.Decimal(5, 2)
+  baseline_start   DateTime?             @db.Timestamptz(6)
+  baseline_end     DateTime?             @db.Timestamptz(6)
+  actual_start     DateTime?             @db.Timestamptz(6)
+  actual_end       DateTime?             @db.Timestamptz(6)
+  status           ProjectActivityStatus @default(TODO)
+  sort_order       Int                   @default(0)
+  assignee_user_id String?               @db.Uuid
+  custom_fields    Json                  @default("{}") @db.JsonB
+  created_at       DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime              @updatedAt @db.Timestamptz(6)
+
+  company          Company               @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  project          Project               @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  phase            ProjectPhase          @relation(fields: [phase_id], references: [id], onDelete: Cascade)
+  assignee         User?                 @relation("ActivityAssignee", fields: [assignee_user_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, project_id, status])
+  @@index([company_id, phase_id, sort_order])
+  @@map("project_activities")
+}
+
+model RiskItem {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id      String     @db.Uuid
+  project_id      String     @db.Uuid
+  title           String
+  description     String?
+  likelihood      RiskLevel  @default(MEDIUM)
+  impact          RiskLevel  @default(MEDIUM)
+  mitigation_plan String?
+  owner_user_id   String?    @db.Uuid
+  due_date        DateTime?  @db.Timestamptz(6)
+  status          RiskStatus @default(OPEN)
+  created_at      DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime   @updatedAt @db.Timestamptz(6)
+
+  company         Company    @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  project         Project    @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  owner           User?      @relation("RiskOwner", fields: [owner_user_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, project_id, status])
+  @@map("risk_items")
+}
+
+model ApprovalRule {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id      String       @db.Uuid
+  name            String
+  department_id   String?      @db.Uuid
+  request_type_id String?      @db.Uuid
+  min_amount_base Decimal      @default(0) @db.Decimal(19, 4)
+  max_amount_base Decimal?     @db.Decimal(19, 4)
+  steps_json      Json         @db.JsonB
+  priority        Int          @default(0)
+  is_active       Boolean      @default(true)
+  version         Int          @default(1)
+  created_at      DateTime     @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime     @updatedAt @db.Timestamptz(6)
+
+  company         Company      @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  department      Department?  @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  request_type    RequestType? @relation(fields: [request_type_id], references: [id], onDelete: SetNull)
+
+  @@index([company_id, is_active, priority(sort: Desc)])
+  @@map("approval_rules")
+}
+
+model NumberingSequence {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id   String   @db.Uuid
+  entity_type  String
+  prefix       String
+  include_year Boolean  @default(true)
+  current_seq  Int      @default(0)
+  padding      Int      @default(4)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @updatedAt @db.Timestamptz(6)
+
+  company      Company  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([company_id, entity_type])
+  @@map("numbering_sequences")
+}
+
+model RolePolicy {
+  id                          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                  String      @db.Uuid
+  role                        CompanyRole
+  display_name                String
+  default_approval_limit_base Decimal     @default(0) @db.Decimal(19, 4)
+  max_approval_limit_base     Decimal?    @db.Decimal(19, 4)
+  can_approve_over_budget     Boolean     @default(false)
+  can_manage_studio           Boolean     @default(false)
+  permissions_json            Json        @default("{}") @db.JsonB
+  created_at                  DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime    @updatedAt @db.Timestamptz(6)
+
+  company                     Company     @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([company_id, role])
+  @@map("role_policies")
 }
