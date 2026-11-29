@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { runWithTenantDb, type BasePrismaClient } from '../db/rls-client.js';
+import { SEED_DEFAULTS } from '../db/seed.js';
 import type { CompanyRoleValue } from '../db/tenant-context.js';
 import {
   generateSessionToken,
@@ -159,6 +160,94 @@ async function getSessionByTokenHash(
   return rows[0] ?? null;
 }
 
+async function createSessionAndLoginResult(
+  basePrisma: BasePrismaClient,
+  params: {
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      totp_enabled: boolean;
+      preferred_locale: string;
+    };
+    selected: AuthMembershipRow;
+    auditAction: 'auth.login' | 'auth.dev_login';
+    ipAddress: string | null;
+    userAgent: string | null;
+  },
+): Promise<LoginResult> {
+  const { user, selected } = params;
+  const company = await runWithTenantDb(
+    basePrisma,
+    async (tx) => {
+      const found = await tx.company.findUnique({ where: { id: selected.company_id } });
+      if (!found) {
+        throw new AppError('NOT_FOUND', 'Company not found');
+      }
+      return found;
+    },
+    selected.company_id,
+  );
+
+  const userSummary: UserSummaryDto = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    totp_enabled: user.totp_enabled,
+    preferred_locale: user.preferred_locale,
+  };
+  const companyDto = serializeCompany(company);
+  const membershipDto = toMembershipDto(selected, user.id);
+
+  const rawToken = generateSessionToken();
+  const tokenHash = hashToken(rawToken);
+  const expiresAt = new Date(Date.now() + env.SESSION_TTL_HOURS * 3600 * 1000);
+
+  const session = await runWithTenantDb(
+    basePrisma,
+    async (tx) => {
+      const created = await tx.session.create({
+        data: {
+          company_id: selected.company_id,
+          user_id: user.id,
+          token_hash: tokenHash,
+          two_factor_verified: false,
+          expires_at: expiresAt,
+          ip_address: params.ipAddress,
+          user_agent: params.userAgent,
+        },
+      });
+      await recordAuditLog(tx, {
+        companyId: selected.company_id,
+        actorUserId: user.id,
+        entityType: 'Session',
+        entityId: created.id,
+        action: params.auditAction,
+        afterJson: { user_id: user.id, two_factor_verified: false },
+        ipAddress: params.ipAddress,
+      });
+      return created;
+    },
+    selected.company_id,
+  );
+
+  return {
+    status: 'AUTHENTICATED',
+    requiresTwoFactor: false,
+    rawToken,
+    session: {
+      id: session.id,
+      company_id: session.company_id,
+      user_id: session.user_id,
+      two_factor_verified: session.two_factor_verified,
+      expires_at: session.expires_at.toISOString(),
+    },
+    user: userSummary,
+    company: companyDto,
+    membership: membershipDto,
+  };
+}
+
 export async function loginWithPassword(
   basePrisma: BasePrismaClient,
   input: {
@@ -190,29 +279,19 @@ export async function loginWithPassword(
     throw new AppError('FORBIDDEN', 'No active membership for the requested company');
   }
 
-  const company = await runWithTenantDb(
-    basePrisma,
-    async (tx) => {
-      const found = await tx.company.findUnique({ where: { id: selected.company_id } });
-      if (!found) {
-        throw new AppError('NOT_FOUND', 'Company not found');
-      }
-      return found;
-    },
-    selected.company_id,
-  );
-
-  const userSummary: UserSummaryDto = {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    totp_enabled: user.totp_enabled,
-    preferred_locale: user.preferred_locale,
-  };
-  const companyDto = serializeCompany(company);
-  const membershipDto = toMembershipDto(selected, user.id);
-
   if (user.totp_enabled && user.totp_secret) {
+    const company = await runWithTenantDb(
+      basePrisma,
+      async (tx) => {
+        const found = await tx.company.findUnique({ where: { id: selected.company_id } });
+        if (!found) {
+          throw new AppError('NOT_FOUND', 'Company not found');
+        }
+        return found;
+      },
+      selected.company_id,
+    );
+
     const twoFactorToken = signPendingTwoFactorToken({
       userId: user.id,
       companyId: selected.company_id,
@@ -222,59 +301,132 @@ export async function loginWithPassword(
       status: 'TWO_FACTOR_REQUIRED',
       requiresTwoFactor: true,
       twoFactorToken,
-      user: userSummary,
-      company: companyDto,
-      membership: membershipDto,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        totp_enabled: user.totp_enabled,
+        preferred_locale: user.preferred_locale,
+      },
+      company: serializeCompany(company),
+      membership: toMembershipDto(selected, user.id),
     };
   }
 
-  const rawToken = generateSessionToken();
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + env.SESSION_TTL_HOURS * 3600 * 1000);
+  return createSessionAndLoginResult(basePrisma, {
+    user,
+    selected,
+    auditAction: 'auth.login',
+    ipAddress: input.ipAddress,
+    userAgent: input.userAgent,
+  });
+}
 
-  const session = await runWithTenantDb(
-    basePrisma,
-    async (tx) => {
-      const created = await tx.session.create({
-        data: {
-          company_id: selected.company_id,
-          user_id: user.id,
-          token_hash: tokenHash,
-          two_factor_verified: false,
-          expires_at: expiresAt,
-          ip_address: input.ipAddress,
-          user_agent: input.userAgent,
-        },
-      });
-      await recordAuditLog(tx, {
-        companyId: selected.company_id,
-        actorUserId: user.id,
-        entityType: 'Session',
-        entityId: created.id,
-        action: 'auth.login',
-        afterJson: { user_id: user.id, two_factor_verified: false },
-        ipAddress: input.ipAddress,
-      });
-      return created;
-    },
-    selected.company_id,
-  );
+async function selectPreferredDevMembership(
+  basePrisma: BasePrismaClient,
+  candidates: AuthMembershipRow[],
+): Promise<AuthMembershipRow | undefined> {
+  if (candidates.length <= 1) {
+    return candidates[0];
+  }
 
-  return {
-    status: 'AUTHENTICATED',
-    requiresTwoFactor: false,
-    rawToken,
-    session: {
-      id: session.id,
-      company_id: session.company_id,
-      user_id: session.user_id,
-      two_factor_verified: session.two_factor_verified,
-      expires_at: session.expires_at.toISOString(),
-    },
-    user: userSummary,
-    company: companyDto,
-    membership: membershipDto,
+  let best = candidates[0]!;
+  let bestScore = -1;
+
+  for (const candidate of candidates) {
+    const requestCount = await runWithTenantDb(
+      basePrisma,
+      (tx) => tx.paymentRequest.count(),
+      candidate.company_id,
+    );
+    const seedBonus = candidate.company_legal_name === SEED_DEFAULTS.companyLegalName ? 0.5 : 0;
+    const score = requestCount + seedBonus;
+    if (score > bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+
+  return best;
+}
+
+export async function devLogin(
+  basePrisma: BasePrismaClient,
+  input: {
+    email?: string;
+    role?: CompanyRoleValue;
+    companyId?: string;
+    ipAddress: string | null;
+    userAgent: string | null;
+  },
+): Promise<LoginResult> {
+  if (env.NODE_ENV !== 'development') {
+    throw new AppError('FORBIDDEN', 'Dev login is only available in development mode');
+  }
+
+  const matchesCriteria = (m: AuthMembershipRow): boolean => {
+    if (input.companyId && m.company_id !== input.companyId) return false;
+    if (input.role && m.role !== input.role) return false;
+    return true;
   };
+
+  if (input.email) {
+    const user = await basePrisma.user.findUnique({
+      where: { email: input.email.trim().toLowerCase() },
+    });
+    if (!user) {
+      throw new AppError('NOT_FOUND', 'No user found for the provided email');
+    }
+    const memberships = await getUserMemberships(basePrisma, user.id);
+    const matching = memberships.filter(matchesCriteria);
+    const selected = await selectPreferredDevMembership(basePrisma, matching);
+    if (!selected) {
+      throw new AppError('FORBIDDEN', 'No active membership matching the requested criteria');
+    }
+    return createSessionAndLoginResult(basePrisma, {
+      user,
+      selected,
+      auditAction: 'auth.dev_login',
+      ipAddress: input.ipAddress,
+      userAgent: input.userAgent,
+    });
+  }
+
+  const users = await basePrisma.user.findMany({
+    orderBy: { created_at: 'asc' },
+    take: 100,
+  });
+
+  const userMatches: Array<{
+    user: (typeof users)[number];
+    membership: AuthMembershipRow;
+  }> = [];
+
+  for (const user of users) {
+    const memberships = await getUserMemberships(basePrisma, user.id);
+    const matching = memberships.filter(matchesCriteria);
+    const preferred = await selectPreferredDevMembership(basePrisma, matching);
+    if (preferred) {
+      userMatches.push({ user, membership: preferred });
+    }
+  }
+
+  if (userMatches.length > 0) {
+    const bestMembership = await selectPreferredDevMembership(
+      basePrisma,
+      userMatches.map((m) => m.membership),
+    );
+    const chosen = userMatches.find((m) => m.membership.membership_id === bestMembership?.membership_id) ?? userMatches[0]!;
+    return createSessionAndLoginResult(basePrisma, {
+      user: chosen.user,
+      selected: chosen.membership,
+      auditAction: 'auth.dev_login',
+      ipAddress: input.ipAddress,
+      userAgent: input.userAgent,
+    });
+  }
+
+  throw new AppError('NOT_FOUND', 'No active user membership matching the requested criteria');
 }
 
 export async function verifyTwoFactorChallenge(

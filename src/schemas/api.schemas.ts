@@ -73,6 +73,14 @@ export const LoginRequestSchema = z
   })
   .openapi('LoginRequest');
 
+export const DevLoginRequestSchema = z
+  .object({
+    email: z.string().email().optional(),
+    role: CompanyRoleSchema.optional(),
+    companyId: z.string().uuid().optional(),
+  })
+  .openapi('DevLoginRequest');
+
 export const LoginResponseSchema = z
   .object({
     status: z.enum(['AUTHENTICATED', 'TWO_FACTOR_REQUIRED']),

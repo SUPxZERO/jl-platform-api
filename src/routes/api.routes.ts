@@ -1,4 +1,5 @@
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi';
+import { env } from '../config/env.js';
 import type { BasePrismaClient } from '../db/rls-client.js';
 import { ApiErrorSchema, AppError } from '../lib/errors.js';
 import { ListQuerySchema } from '../lib/pagination.js';
@@ -21,6 +22,7 @@ import {
   CreateDepartmentRequestSchema,
   CurrencyResponseSchema,
   DepartmentResponseSchema,
+  DevLoginRequestSchema,
   HealthResponseSchema,
   KhmerPdfPreviewRequestSchema,
   LoginRequestSchema,
@@ -35,6 +37,7 @@ import {
 import { AuditLogListQuerySchema } from '../schemas/m5.schemas.js';
 import { listAuditLogs } from '../services/audit.service.js';
 import {
+  devLogin,
   loginWithPassword,
   revokeSession,
   verifyTwoFactorChallenge,
@@ -165,6 +168,60 @@ export function buildApiRouter(basePrisma: BasePrismaClient): OpenAPIHono<{ Vari
           status: result.status,
           requiresTwoFactor: result.requiresTwoFactor,
           ...(result.twoFactorToken ? { twoFactorToken: result.twoFactorToken } : {}),
+          ...(result.session ? { session: result.session } : {}),
+          user: result.user,
+          company: result.company,
+          membership: result.membership,
+        },
+        200,
+      );
+    },
+  );
+
+  api.openapi(
+    createRoute({
+      method: 'post',
+      path: '/auth/dev-login',
+      tags: ['Auth'],
+      summary: 'Development-only passwordless login by email or role',
+      request: {
+        body: {
+          required: true,
+          content: { 'application/json': { schema: DevLoginRequestSchema } },
+        },
+      },
+      responses: {
+        200: {
+          description: 'Authenticated dev session',
+          content: { 'application/json': { schema: LoginResponseSchema } },
+        },
+        400: { description: 'Validation error', content: { 'application/json': { schema: ApiErrorSchema } } },
+        403: { description: 'Forbidden outside development or no active membership', content: { 'application/json': { schema: ApiErrorSchema } } },
+        404: { description: 'No matching user or active membership found', content: { 'application/json': { schema: ApiErrorSchema } } },
+      },
+    }),
+    async (c) => {
+      if (env.NODE_ENV !== 'development') {
+        throw new AppError('FORBIDDEN', 'Dev login is only available in development mode');
+      }
+
+      const body = c.req.valid('json');
+      const result = await devLogin(basePrisma, {
+        email: body.email,
+        role: body.role,
+        companyId: body.companyId,
+        ipAddress: extractClientIp(c),
+        userAgent: c.req.header('user-agent') ?? null,
+      });
+
+      if (result.rawToken) {
+        setSessionCookie(c, result.rawToken);
+      }
+
+      return c.json(
+        {
+          status: result.status,
+          requiresTwoFactor: result.requiresTwoFactor,
           ...(result.session ? { session: result.session } : {}),
           user: result.user,
           company: result.company,

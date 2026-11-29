@@ -6,8 +6,30 @@ import { handleAppError } from './lib/errors.js';
 import { createSecurityHeadersMiddleware } from './middleware/security-headers.middleware.js';
 import { buildApiRouter } from './routes/api.routes.js';
 
+const DEV_LOCAL_ORIGIN_PATTERNS: readonly RegExp[] = [
+  /^https?:\/\/localhost(:\d+)?$/i,
+  /^https?:\/\/127\.0\.0\.1(:\d+)?$/i,
+  /^https?:\/\/\[::1\](:\d+)?$/i,
+  /^https?:\/\/192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$/i,
+  /^https?:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$/i,
+  /^https?:\/\/172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}(:\d+)?$/i,
+];
+
+function isAllowedCorsOrigin(origin: string, configuredOrigins: readonly string[]): boolean {
+  if (configuredOrigins.includes(origin)) {
+    return true;
+  }
+  if (env.NODE_ENV === 'development') {
+    return DEV_LOCAL_ORIGIN_PATTERNS.some((pattern) => pattern.test(origin));
+  }
+  return false;
+}
+
 export function createApp(basePrisma: BasePrismaClient): OpenAPIHono {
   const app = new OpenAPIHono();
+  const configuredOrigins = env.WEB_ORIGIN.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
 
   app.onError(handleAppError);
   app.use('*', createSecurityHeadersMiddleware());
@@ -15,7 +37,7 @@ export function createApp(basePrisma: BasePrismaClient): OpenAPIHono {
   app.use(
     '/api/*',
     cors({
-      origin: env.WEB_ORIGIN.split(',').map((o) => o.trim()),
+      origin: (origin) => (isAllowedCorsOrigin(origin, configuredOrigins) ? origin : null),
       credentials: true,
       allowMethods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowHeaders: ['Content-Type', 'Authorization'],

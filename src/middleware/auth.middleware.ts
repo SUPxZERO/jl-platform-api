@@ -11,10 +11,14 @@ import {
 
 export const SESSION_COOKIE_NAME = 'jl_session';
 
+function isCookieSecure(): boolean {
+  return env.NODE_ENV === 'development' ? false : env.COOKIE_SECURE;
+}
+
 export function setSessionCookie(c: Context, rawToken: string): void {
   setCookie(c, SESSION_COOKIE_NAME, rawToken, {
     httpOnly: true,
-    secure: env.COOKIE_SECURE,
+    secure: isCookieSecure(),
     sameSite: 'Lax',
     path: '/',
     maxAge: env.SESSION_TTL_HOURS * 3600,
@@ -24,7 +28,7 @@ export function setSessionCookie(c: Context, rawToken: string): void {
 export function clearSessionCookie(c: Context): void {
   deleteCookie(c, SESSION_COOKIE_NAME, {
     httpOnly: true,
-    secure: env.COOKIE_SECURE,
+    secure: isCookieSecure(),
     sameSite: 'Lax',
     path: '/',
   });
